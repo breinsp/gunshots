@@ -1,0 +1,15 @@
+{
+  "name": "gunshots",
+  "version": "1.0.0",
+  "description": "Gunshots, explosions and passing bullets that are computed, not recorded",
+  "license": "0BSD",
+  "repository": "github:breinsp/gunshots",
+  "homepage": "https://breinsp.github.io/gunshots/",
+  "private": true,
+  "type": "module",
+  "bin": "./cli.js",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
