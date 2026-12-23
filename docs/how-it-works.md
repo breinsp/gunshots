@@ -35,7 +35,7 @@ A slower one only stirs the air.
 
 When the gun is one's own, there is also the **bolt**, slamming back and home again at a speed that
 follows from the rate of fire, and the **kick**, a thud that comes through the shoulder and not
-through the air.
+through the air. Beyond that of an assault rifle it gets no louder, or it would drown the shot.
 
 ## 3. On the way
 
@@ -57,16 +57,20 @@ air it has crossed.
 A rifle at one's cheek is about 160 dB. No loudspeaker plays that, and no ear hears it as it is. So the
 last step is a simple model of an ear:
 
-- It shuts down before a bang and opens again behind it, within about 50 ms. What rings on is heard
-  far louder, next to the bang, than it really is.
+- It shuts down before a bang and opens again behind it, within about 50 ms, or up to 200 ms behind a
+  big gun. What rings on is heard far louder, next to the bang, than it really is.
 - Beyond a ceiling nothing gets louder any more, only fuller. The louder it was, the further it is
   driven past that ceiling. *Fullness* moves this.
+- Each pitch is heard at a place of its own. The boom of a big gun, up close, therefore flattens only
+  itself: boom, body and crack (split at 250 and 1500 Hz) go through one by one. For small guns, and
+  from far away, all of it goes through in one piece.
 - Played at home it is far quieter than in reality, and quiet sounds lose their bass first, so some
   bass is put back.
 
 An ear driven to its limit hears every gun as nearly the same roar. What still tells them apart is
-therefore made larger than life: guns with more energy left and a wider barrel are drawn deeper and
-longer than they come out, small ones brighter. *This is taste, not physics.*
+therefore made larger than life: guns with more energy left and a wider barrel are drawn deeper than
+they come out, small ones brighter. What the land throws back of a big gun is darkened, so
+that it cracks once and then rolls. *This is taste, not physics.*
 
 ## Chance
 

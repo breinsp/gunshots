@@ -9,7 +9,8 @@
 //   3. On the way. The wave weakens and lengthens, air swallows its highs, the ground and everything standing
 //      around throw it back.
 //   4. At the ear. Beyond about 120 dB nothing sounds louder any more, only fuller: whatever is above that is
-//      pressed into it. This is why a big rifle right at one's cheek roars and the same rifle far away claps.
+//      pressed into it. This is why a big rifle right at one's cheek roars and the same rifle far away claps. The boom
+//      of a big gun does that to itself only, and leaves its crack alone.
 //
 // The same input gives the same samples.
 
@@ -41,8 +42,10 @@ const FORWARD_BRAKED = 0.40; // a brake turns the gas sideways and back
 const EASY = 1.0; // Pa, 94 dB: up to here it hears things as they are
 const EASED = 1.7;
 const OPENS = 0.045; // s
+const SHUT = 0.2; // s, likewise behind a big gun. If it opened any sooner, the echoes would make one long roar of the bang.
 const DRIVEN = 5.7; // dB more pressure for one more past the ceiling
 const THUD = 0.58; // of the ceiling, for a kick of 6 Ns
+const HARDEST = 9; // Ns: a harder kick is not heard as any louder, or it would drown the shot
 const WORKS = 0.05; // of the ceiling: the bolt
 
 // All of the above is so loud that an ear, or a loudspeaker, can hardly tell a pistol from a rifle by it. What does
@@ -51,6 +54,15 @@ const WORKS = 0.05; // of the ceiling: the bolt
 const PLAIN_ENERGY = 2200, PLAIN_BORE = 7.62; // J, mm
 const VOICE = 3.0; // dB an octave
 const USUAL = 1350; // Hz, likewise for the pitch of the roar
+
+// Each pitch is heard at a place of its own in the ear. For a small gun, which is nearly all crack, that makes no
+// difference, and it goes through in one piece. The boom of a big one would flatten its crack, so there boom, body and
+// crack go through one by one: up to what pitch (Hz), how far past the ceiling and how loud (1: as in one piece).
+const WHOLE = [{driven: 1, loud: 1}];
+const APART = [{below: 250, driven: 1, loud: 1}, {below: 1500, driven: 0.6, loud: 1}, {driven: 3.2, loud: 2.5}];
+const BIG = 1.6; // the size from which on they are quite apart
+const FLOODED = 155, SPARED = 125; // dB: as long as it is that loud. From far away the boom drowns nothing any more.
+const DARK = 600; // Hz: from here up, less and less of a big gun comes back from the land. It cracks once and then rolls.
 
 const {PI, abs, cos, exp, log, log2, max, min, sin, sqrt} = Math;
 const clip = (x, low, high) => min(max(x, low), high);
@@ -136,6 +148,11 @@ export class Gun {
     return clip((this.left / PLAIN_ENERGY) ** (1 / 3) * (this.bore / PLAIN_BORE) ** 0.8, 0.5, 2.3);
   }
 
+  /** How far its boom, body and crack are heard apart: 0 for a pistol, 1 for a big rifle. */
+  get apart() {
+    return clip(log2(this.size) / log2(BIG), 0, 1);
+  }
+
   /** Hz: what its barrel rings at, full of hot gas. */
   get note() {
     return 0.55 * this.speed / (4 * (this.barrel + 0.3 * this.bore) * 1e-3);
@@ -152,9 +169,10 @@ export class Gun {
     };
   }
 
-  /** The land around it: the bigger the blast, the longer it rolls. */
+  /** The land around it, of which a small one does not wake much. */
   wakes(land) {
-    return {...land, yard: land.yard * this.size, rough: land.rough * this.size};
+    const woken = min(this.size, 1);
+    return {...land, yard: land.yard * woken, rough: land.rough * woken};
   }
 
   /** N s: what the shoulder gets. */
@@ -320,6 +338,12 @@ function muzzle(gun, count, distance, angle, seed, rings = 1) {
   return heard;
 }
 
+/** What the land gets of that to throw back. */
+function thrown(gun, count, angle, seed) {
+  const sound = muzzle(gun, count, 1, angle, seed, 0.15), {apart} = gun;
+  return apart > 0 ? shaped(sound, pitch => (1 + (pitch / DARK) ** 2) ** (-apart / 2)) : sound;
+}
+
 /** A bullet faster than sound goes off with its own crack, and the land it passes hands that back as one long tear.
  *  The pressure at the gun. */
 function dragged(gun, count, seed) {
@@ -335,7 +359,7 @@ function dragged(gun, count, seed) {
     if (spot < train.length) train[spot] += loud[n] * sqrt(when[n] / 0.045 * exp(-when[n] / 0.05)) / 60;
   }
   const crack = drawn(256, at => shock(at, peak, 0.00022 * bore / 7.62)), torn = spread(train, crack).subarray(0, train.length);
-  const tear = band(torn, 1100, 7500), all = gun.mix.crack * 0.7 * gun.size;
+  const tear = band(torn, 1100, 7500), all = gun.mix.crack * 0.7 * min(gun.size, 1) * 0.4 ** gun.apart; // or it would hiss on behind a big one
   return tear.map(one => all * one);
 }
 
@@ -370,7 +394,7 @@ function works(gun, count, seed) {
 
 /** The kick, which goes through the body straight to the ear: a thud down where a chest resonates. */
 function shoulder(gun, count, seed) {
-  const {kick} = gun, short = min(count, BANG), since = at => max(at - 0.0015, 0);
+  const kick = min(gun.kick, HARDEST), short = min(count, BANG), since = at => max(at - 0.0015, 0);
   const rough = noise(short, seed);
   const push = level(band(drawn(short, (at, i) => rough[i] * exp(-since(at) / (0.022 + 0.0008 * kick))), 80, 260));
   const loud = gun.mix.thud * THUD * (kick / 6) ** 0.35;
@@ -476,9 +500,9 @@ const pressed = one => one / (1 + abs(one) ** 2.2) ** (1 / 2.2);
 
 /** An ear shuts down before a bang and opens again behind it: of all that is above EASY only 1 / EASED gets through,
  *  so what rings on is heard far louder, next to the bang, than it is. */
-function flinched(sound) {
+function flinched(sound, slowly) {
   const block = Math.floor(FINE / 2000), blocks = Math.ceil(sound.length / block), turn = new Float64Array(blocks);
-  const opens = exp(-block / FINE / OPENS);
+  const opens = exp(-block / FINE / slowly);
   let now = 0;
   for (let b = 0; b < blocks; b++) {
     now *= opens;
@@ -495,22 +519,47 @@ function flinched(sound) {
 /** A gun is 160 dB and nobody plays it that loud. Turned down, the ear loses the bottom first: back in with it. */
 const atHome = f => (1 + 1.1 / (1 + (f / 85) ** 2)) * (1 + 0.35 / (1 + (5200 / f) ** 4)) / sqrt(1 + (26 / f) ** 6);
 
-/** The pressure at one ear, at FINE, to samples at RATE. `felt`: what does not come through the air, as a part of
- *  the ceiling. */
-function finish(sound, fade, {felt = null, voice = null, mix = PURE} = {}) {
-  let side = sound;
+/** `sound` cut up by pitch. Put together again it is what it was. */
+function parted(sound, parts) {
+  let rest = sound;
+  return parts.map(({below}) => {
+    if (!below) return rest;
+    const part = shaped(rest, pitch => 1 / (1 + (pitch / below) ** 4));
+    rest = rest.map((one, i) => one - part[i]);
+    return part;
+  });
+}
+
+/** What gets through to one, with each of the `parts` having the ear to itself. */
+function through(sound, parts, {felt, voice, mix, opens}) {
   const loudest = peakOf(sound);
+  let side = sound;
   if (loudest > 0) { // or nothing is let in but what is felt
-    side = flinched(side);
     // The louder it was, the further past its ceiling it drives the ear.
-    const drive = 10 ** ((clip((decibels(loudest) - 78) / DRIVEN, 0.5, 24) + mix.drive) / 20) / peakOf(side);
-    side = side.map(one => pressed(one * drive));
+    const drive = 10 ** ((clip((decibels(loudest) - 78) / DRIVEN, 0.5, 24) + mix.drive) / 20) / peakOf(flinched(sound, opens));
+    side = new Float64Array(sound.length);
+    parted(sound, parts).forEach((part, n) => {
+      const {driven, loud} = parts[n];
+      add(side, flinched(part, opens).map(one => pressed(one * drive * driven)), loud);
+    });
     side = shaped(side, pitch => atHome(pitch) * (voice ? voice(pitch) : 1)
       * (mix.tone ? 10 ** (mix.tone * clip(log2(pitch / 700), -5, 5) / 20) : 1));
     const peak = peakOf(side);
     side = side.map(one => one / peak);
   }
-  const samples = halved(side.map((one, i) => pressed((one + (felt ? felt[i] : 0)) * 1.9)));
+  const all = new Float64Array(sound.length);
+  for (const part of parted(felt ? side.map((one, i) => one + felt[i]) : side, parts)) add(all, part.map(one => pressed(one * 1.9)));
+  return all;
+}
+
+/** The pressure at one ear, at FINE, to samples at RATE. `felt`: what does not come through the air, as a part of
+ *  the ceiling. `apart`: how much of it is heard in parts, and not in one piece. */
+function finish(sound, fade, {felt = null, voice = null, mix = PURE, apart = 0} = {}) {
+  const heard = new Float64Array(sound.length), how = {felt, voice, mix, opens: OPENS * (SHUT / OPENS) ** apart};
+  apart *= clip((decibels(peakOf(sound)) - SPARED) / (FLOODED - SPARED), 0, 1);
+  if (apart < 1) add(heard, through(sound, WHOLE, how), 1 - apart);
+  if (apart > 0) add(heard, through(sound, APART, how).map(one => pressed(1.25 * one)), apart);
+  const samples = halved(heard);
   const out = Math.trunc(fade * RATE), from = samples.length - out;
   for (let i = max(from, 0); i < samples.length; i++) samples[i] *= cos((i - from) / max(out - 1, 1) * PI / 2) ** 2;
   return samples;
@@ -530,18 +579,18 @@ export function atTheCheek(side, gun, {seconds = gun.lasts, land = CAMP, seed = 
   const count = steps(seconds), away = max(0.42 + gun.barrel * 1e-3, 0.7);
   const here = resized(ground(muzzle(gun, LONGEST, away, 165, seed), away), count);
   // The land is in front, where it is louder.
-  const ahead = number => muzzle(gun, min(count, BANG), 1, 80, seed + 100 + number, 0.15);
+  const ahead = number => thrown(gun, min(count, BANG), 80, seed + 100 + number);
   add(here, answers(ahead, away, count, gun.wakes(land), seed + 10 * side));
   add(here, dragged(gun, count, seed + 20 + side));
   const felt = add(works(gun, count, seed + 3), shoulder(gun, count, seed + 4));
-  return finish(here, seconds * 0.45, {felt, voice: gun.voice, mix: gun.mix});
+  return finish(here, seconds * 0.45, {felt, voice: gun.voice, mix: gun.mix, apart: gun.apart});
 }
 
 /** Somebody else's, `distance` m away. */
 export function shot(gun, distance, {seconds = gun.lasts, land = ACROSS, seed = 1, angle = 60} = {}) {
-  const out = number => muzzle(gun, BANG, 1, angle, seed + 100 + number, number ? 0.15 : 1);
+  const out = number => number ? thrown(gun, BANG, angle, seed + 100 + number) : muzzle(gun, BANG, 1, angle, seed + 100);
   const heard = awayFrom(out, distance, steps(seconds), gun.wakes(land), seed);
-  return finish(heard, seconds * 0.45, {voice: gun.voice, mix: gun.mix});
+  return finish(heard, seconds * 0.45, {voice: gun.voice, mix: gun.mix, apart: gun.apart});
 }
 
 export function explosion(charge, distance, {seconds = 3.4, land = ACROSS, seed = 1} = {}) {
