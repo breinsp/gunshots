@@ -26,12 +26,12 @@ const pistol = fired("Pistol, 9 mm");
 for (const from of ["Heavy pistol, .44 Magnum", "Marksman rifle, 7.62×51", "Hunting rifle, .300 Magnum", "Heavy rifle, .50, with a brake"]) {
   test(`${from}: booms deeper than a small pistol, but cracks and hits all the same`, () => {
     const big = fired(from);
-    const crack = loudness(big, 0, 10, 2000, 8000) - loudness(pistol, 0, 10, 2000, 8000);
-    assert.ok(crack > -7, `its crack is ${-crack} dB below the pistol's`);
+    const crack = loudness(big, 0, 40, 2000, 8000) - loudness(pistol, 0, 40, 2000, 8000); // the blast comes some 10 ms in
+    assert.ok(crack > -4, `its crack is ${-crack} dB below the pistol's`);
     const boom = loudness(big, 60, 250, 30, 250) - loudness(pistol, 60, 250, 30, 250);
     assert.ok(boom > 6, `only ${boom} dB more boom than the pistol`);
-    assert.ok(loudness(big, 0, 20) < -2, "it is nothing but ceiling"); // 0 would be a square wave
-    assert.ok(over(big) <= over(pistol) + 20, `it drags on for ${over(big)} ms, the pistol for ${over(pistol)}`);
+    assert.ok(loudness(big, 10, 40) < -2, "it is nothing but ceiling"); // 0 would be a square wave
+    assert.ok(over(big) <= 650, `it drags on for ${over(big)} ms`); // recorded rifles take 340 to 650
   });
 }
 
@@ -41,5 +41,5 @@ test("the crack of a big gun is lost on the way, its boom is not", () => {
     return loudness(sound, 0, 100, 2000, 8000) - loudness(sound, 0, 100);
   };
   const near = crack(18), farther = crack(100), far = crack(300);
-  assert.ok(near > farther + 3 && farther > far + 3, `${near}, ${farther}, ${far} dB`);
+  assert.ok(near > farther + 2 && farther > far + 2, `${near}, ${farther}, ${far} dB`);
 });

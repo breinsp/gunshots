@@ -87,14 +87,17 @@ python -m http.server 8000 --directory docs
 
 ## How real is it?
 
-One number is fitted: how loud a 5.56 mm carbine is at its firer's ear. Everything else follows from
-the cartridge, from formulas for blasts and shock waves, or was chosen by hand.
+What a cartridge and a barrel do follows from formulas for gas, blasts and shock waves. How that sounds
+was fitted: some forty constants, the same for every gun, were set by computer until eight of the presets
+came out as close as possible to seven studio recordings of guns. No recording, nor any part of one, is in here.
 
 - **Muzzle velocities** of the rifles and pistols come out near the figures usually given: 720 m/s for
   a 7.62×39 rifle, 902 for a 5.56 carbine, 373 for a 9 mm pistol. The shotgun is too fast and the
   rocket launcher far too fast.
-- **The sound** is a good sketch. Next to a recording it still sounds synthetic.
-- **The ear, the bolt, the kick and the echoes** are simple models with constants chosen by hand.
+- **One's own rifles, pistols and shotgun** are 4 to 6 dB off those recordings, averaged over pitches and
+  moments. Two takes of one gun are about 3 dB apart. Silenced guns, submachine guns and launchers are 6 to 9 dB off.
+- **Shots from far away** had no recordings to compare with. They follow from the near ones and the air.
+- **The ear, the bolt and the echoes** are simple models.
 
 Nothing here is suited to working out safe loads, hearing damage or anything else that matters.
 

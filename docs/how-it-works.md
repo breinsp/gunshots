@@ -23,6 +23,9 @@ the bullet lets go of it. The page shows both. Everything the gun sounds like fo
 - **The roar.** Behind the wave the barrel empties in a jet faster than sound. That is noise, centred
   on a pitch set by how wide and how fast the jet is.
 - **The flash.** The smoke still burns. Where it meets air it goes off a second time, softer and longer.
+- **The boom.** The air is shoved aside: a push that starts at about 110 Hz, falls to about 50 within some
+  10 ms, and is suddenly over, after 50 ms for a rifle, 20 for a pistol and 100 for a heavy rifle. It is felt more
+  than heard, and from far away not at all.
 - **The barrel** is a pipe closed at one end and rings for a few swings, higher than its length
   suggests, because the gas in it is hot.
 
@@ -34,8 +37,8 @@ stone it passes throws that back, one after the other, which makes the tearing s
 A slower one only stirs the air.
 
 When the gun is one's own, there is also the **bolt**, slamming back and home again at a speed that
-follows from the rate of fire, and the **kick**, a thud that comes through the shoulder and not
-through the air. Beyond that of an assault rifle it gets no louder, or it would drown the shot.
+follows from the rate of fire, and a **crackle** of the lock, the primer and gas slipping past the bullet, which
+swells for some 10 ms ahead of the blast. Recordings have it, and without it a shot sounds switched on.
 
 ## 3. On the way
 
@@ -52,12 +55,15 @@ Then there is everything that throws the sound back. Some 60,000 echoes are plac
 Each group has its own noise, because a jet roars differently in every direction, and is dulled by the
 air it has crossed.
 
+What stands around is too small to throw back long waves, so the echoes have less bass than the shot, and
+leaves, dust and wind take more of the highs than air alone.
+
 ## 4. At the ear
 
 A rifle at one's cheek is about 160 dB. No loudspeaker plays that, and no ear hears it as it is. So the
 last step is a simple model of an ear:
 
-- It shuts down before a bang and opens again behind it, within about 50 ms, or up to 200 ms behind a
+- It shuts down before a bang and opens again behind it, within about 80 ms, or up to 200 ms behind a
   big gun. What rings on is heard far louder, next to the bang, than it really is.
 - Beyond a ceiling nothing gets louder any more, only fuller. The louder it was, the further it is
   driven past that ceiling. *Fullness* moves this.
@@ -72,6 +78,14 @@ therefore made larger than life: guns with more energy left and a wider barrel a
 they come out, small ones brighter. What the land throws back of a big gun is darkened, so
 that it cracks once and then rolls. *This is taste, not physics.*
 
+## Fitted to recordings
+
+The constants in `FIT` were set by comparing with recordings of a pistol, two rifles, a heavy rifle, a submachine gun,
+a silenced gun and a launcher: how loud 18 half-octave bands are in 16 stretches of the first second. All guns were
+fitted at once and share the same numbers, so a gun nobody recorded follows from its cartridge like the others.
+The recordings were only measured. The fit shares its weak spots: a recording is squashed and clipped by its maker,
+and so are these.
+
 ## Chance
 
 Noise and echoes are drawn by a small generator that gives the same numbers for the same seed, so the
@@ -84,8 +98,8 @@ groups, each only over the stretch of time where it has any. The page uses two w
 ear.
 
 The generator was first written in Python. The JavaScript version was checked against it on 15 sounds
-with the same random numbers: they matched to rounding error, 13 decimal places. The faster
-version published here then differs by at most about 1 dB in any band up to 18 kHz, and mostly by less than 0.3 dB.
+with the same random numbers: they matched to rounding error, 13 decimal places. Guns have been
+reworked since and no longer match it.
 
 ## Sources
 
