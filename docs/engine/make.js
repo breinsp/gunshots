@@ -1,7 +1,7 @@
 // From settings to a finished sound: the samples, a picture of them, some facts and a file.
 
 import {forward, roomFor} from "./fft.js";
-import {ACROSS, CAMP, Charge, Gun, PURE, RATE, SOUND, atTheCheek, decibels, explosion, passing, shot, toPeak} from "./sound.js";
+import {ACROSS, CAMP, Charge, Gun, PURE, RATE, SOUND, atTheCheek, decibels, explosion, fromInside, passing, shot, toPeak} from "./sound.js";
 import {LAND} from "./settings.js";
 
 const only = (settings, keys) => Object.fromEntries(keys.filter(key => key in settings).map(key => [key, settings[key]]));
@@ -18,14 +18,14 @@ function landOf(want) {
 }
 
 /** The pieces a sound is worked out in, which can be done side by side: an ear each. */
-export const pieces = want => want.kind === "gun" && want.listener === "own" ? [1, 2] : [0];
+export const pieces = want => want.kind === "gun" && want.listener !== "other" ? [1, 2] : [0];
 
 /** One of them. */
 export function workOut(want, piece) {
   const seed = want.take, {distance, angle} = want;
   if (want.kind === "gun") {
     const gun = gunOf(want), seconds = want.seconds ? Math.max(want.seconds, 0.6) : gun.lasts, land = landOf(want);
-    return piece ? atTheCheek(piece, gun, {seconds, land, seed}) : shot(gun, distance, {seconds, land, seed, angle});
+    return piece ? (want.listener === "own" ? atTheCheek : fromInside)(piece, gun, {seconds, land, seed}) : shot(gun, distance, {seconds, land, seed, angle});
   }
   if (want.kind === "explosion") {
     const seconds = want.seconds ? Math.max(want.seconds, 0.8) : distance < 100 ? 3.4 : 4;
@@ -48,7 +48,7 @@ const short = amount => amount < 10 ? String(Number(amount.toPrecision(2))) : am
 
 function factsOf(want) {
   if (want.kind === "gun") {
-    const gun = gunOf(want), {peak} = want.listener === "own"
+    const gun = gunOf(want), {peak} = want.listener !== "other"
       ? gun.blast(Math.max(0.42 + gun.barrel * 1e-3, 0.7), 165) : gun.blast(want.distance, want.angle);
     return [
       ["Bullet leaves at", gun.velocity.toFixed(0), "m/s"],

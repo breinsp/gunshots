@@ -37,8 +37,8 @@ to use for anything.
 
 ## What it does
 
-- **Guns** from their cartridge and barrel: 19 to start from, pistols to a .50 rifle, with muzzle
-  brake, silencer, flash, and the bolt and kick when it is one's own.
+- **Guns** from their cartridge and barrel: 23 to start from, pistols to a 155 mm howitzer, with muzzle
+  brake, silencer, flash, the bolt and kick when it is one's own, and what the crew hears inside a vehicle.
 - **Explosions** from a firecracker to a 50 kg bomb, with splinters.
 - **Passing bullets**, with their crack above the speed of sound and only a rush below it.
 - **Surroundings**: a camp, a town, a forest, a valley, a room, or anything between.
@@ -96,6 +96,8 @@ came out as close as possible to seven studio recordings of guns. No recording, 
   rocket launcher far too fast.
 - **One's own rifles, pistols and shotgun** are 4 to 6 dB off those recordings, averaged over pitches and
   moments. Two takes of one gun are about 3 dB apart. Silenced guns, submachine guns and launchers are 6 to 9 dB off.
+- **Cannons** go by the same formulas, stretched to a thousand times the powder. The only recording to compare with was one of an 88 mm gun
+  firing blanks: how fast it falls away and how bright its crack is follow that. The rest is judgement.
 - **Shots from far away** had no recordings to compare with. They follow from the near ones and the air.
 - **The ear, the bolt and the echoes** are simple models.
 
