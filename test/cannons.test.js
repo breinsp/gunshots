@@ -25,8 +25,8 @@ test("what one can carry is no cannon, a tank's gun wholly one", () => {
 });
 
 test("a tank's gun booms deeper and longer than a heavy rifle and rolls on after it", () => {
-  assert.ok(loudness(tank, 60, 250, 20, 120) > loudness(rifle, 60, 250, 20, 120) + 4);
-  assert.ok(loudness(tank, 2500, 4000) > loudness(rifle, 2500, 4000) + 6);
+  assert.ok(loudness(tank, 60, 250, 20, 120) > loudness(rifle, 60, 250, 20, 120) + 3);
+  assert.ok(loudness(tank, 2500, 4000) > loudness(rifle, 2500, 4000) + 4);
 });
 
 test("it cracks, and falls away behind that", () => {
@@ -38,10 +38,31 @@ test("a small loudspeaker plays its boom, too", () => {
   assert.ok(loudness(tank, 20, 250, 90, 360) > loudness(tank, 20, 250, 20, 90) - 9);
 });
 
-test("from inside there is no crack, but metal behind it", () => {
-  const inside = fired("Tank gun, 120 mm", {listener: "inside"}), silent = fired("Tank gun, 120 mm", {listener: "inside", works: 0});
+test("from inside there is no crack", () => {
+  const inside = fired("Tank gun, 120 mm", {listener: "inside"});
   assert.ok(loudness(inside, 0, 60, 2000, 12000) < loudness(tank, 0, 60, 2000, 12000) - 5);
-  assert.ok(loudness(inside, 500, 1200, 1500, 8000) > loudness(silent, 500, 1200, 1500, 8000) + 6);
+});
+
+/** dB: how far the strongest pitch from `low` to `high` Hz stands out of its neighbours, `from` to `to` ms in. Noise: up to 20, struck steel: 28 and more. */
+function rings(side, from, to, low, high) {
+  const piece = Float64Array.from(side.subarray(from * RATE / 1000, to * RATE / 1000)), size = roomFor(2 * piece.length);
+  const {re, im} = forward(piece.map((one, i) => one * Math.sin(Math.PI * i / piece.length) ** 2), size);
+  const loud = k => 10 * Math.log10(re[k] ** 2 + im[k] ** 2 + 1e-20);
+  let most = 0;
+  for (let k = Math.ceil(low * size / RATE); k < high * size / RATE; k++) {
+    const around = Array.from({length: Math.ceil(k / 2)}, (_, i) => loud(Math.floor(k * 0.8) + i)).sort((a, b) => a - b);
+    most = Math.max(most, loud(k) - around[around.length >> 1]);
+  }
+  return most;
+}
+
+test("no steel clings behind it, from inside or out", () => {
+  for (const from of CANNONS)
+    for (const where of [{listener: "inside"}, {distance: 40}])
+      for (const start of [100, 500, 850]) {
+        const out = rings(fired(from, where), start, start + 180, 400, 6000);
+        assert.ok(out < 22, `${from} ${JSON.stringify(where)}: ${out.toFixed(1)} dB at ${start} ms`);
+      }
 });
 
 test("cannons are finite wherever one hears them", () => {

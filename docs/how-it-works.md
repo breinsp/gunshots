@@ -26,9 +26,9 @@ the bullet lets go of it. The page shows both. Everything the gun sounds like fo
 - **The boom.** The air is shoved aside: a push that starts at about 110 Hz, falls to about 50 within some
   10 ms, and is suddenly over, after 50 ms for a rifle, 20 for a pistol and 100 for a heavy rifle. It is felt more
   than heard, and from far away not at all.
-  A **cannon** leaves up to five hundred times as much in its smoke as a heavy rifle. Its boom lies below what most
-  loudspeakers can play, so it gets overtones to be heard by, and it dies away over some 200 ms instead of ending. Its
-  gas roars for longer, and the next valley answers, too. All of this grows from nothing at the size of a .50 rifle to
+  A **cannon** leaves up to five hundred times as much in its smoke as a heavy rifle. So much gas tumbles
+  over itself that its boom has no pitch, or it would sound like a drum. It dies away over some 200 ms instead of ending.
+  There is more between boom and crack for a tenth of a second, its gas roars for longer, and the next valley answers, too. All of this grows from nothing at the size of a .50 rifle to
   its full measure at a tank's gun, so that small guns stay as they were fitted.
 - **The barrel** is a pipe closed at one end and rings for a few swings, higher than its length
   suggests, because the gas in it is hot.
@@ -44,8 +44,8 @@ When the gun is one's own, there is also the **bolt**, slamming back and home ag
 follows from the rate of fire, and a **crackle** of the lock, the primer and gas slipping past the bullet, which
 swells for some 10 ms ahead of the blast. Recordings have it, and without it a shot sounds switched on.
 
-**From inside a vehicle** the steel keeps out all but the thump. In there the gun runs back and home again, its breech
-falls open, and the case drops to the floor, which four steel walls throw about for a moment.
+**From inside a vehicle** the steel keeps out all but the thump. In there the gun runs back and home again: two dull
+knocks, which four steel walls throw about for a moment. Nothing rings, as nobody hears that behind the shot.
 
 ## 3. On the way
 

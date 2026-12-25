@@ -62,6 +62,7 @@ const LONGEST_BOOM = 100; // ms: or the biggest would do nothing but boom
 const LATEST = 14; // ms: or one would pull the trigger of a big one and wait
 const UNFELT = 112; // dB: below that a blast is only heard
 const CANNON = 50e3, HUGE = 14e6; // J left in the smoke: from here on a gun is a cannon, and a tank's is wholly one
+const BODY = 3, TORN = 0.8; // how much more of a cannon there is between boom and crack, and above, for a tenth of a second. Or it is a thud with a hiss on top.
 const DARK = 600; // Hz: from here up, less and less of a big gun comes back from the land. It cracks once and then rolls.
 
 // Fitted by computer, all at once, until guns of seven kinds came out like studio recordings of such guns: how loud each
@@ -341,7 +342,7 @@ function muzzle(gun, count, distance, angle, seed, rings = 1) {
   const heard = drawn(count, at => mix.wave * pulse(at, peak, lasts));
 
   // The barrel empties behind the wave: a jet faster than sound, whose roar is centred on a pitch its size sets.
-  const empties = gun.room / (0.6 * gun.area * gun.speed) * size ** 0.5 * FIT.roarFor * gun.grown(FIT.roarLonger) * (1 + 6 * gun.vast); // so much gas takes its time
+  const empties = gun.room / (0.6 * gun.area * gun.speed) * size ** 0.5 * FIT.roarFor * gun.grown(FIT.roarLonger) * (1 + 20 * gun.vast); // so much gas takes its time
   const wide = gun.bore * 1e-3 * sqrt(max(gun.pressure / AIR, 1));
   const pitch = clip(USUAL * (0.2 * gun.speed / wide / USUAL) ** 1.5 / size ** 0.5, 420, 3500) * FIT.roarPitch;
   const roar = level(shaped(noise(count, seed), f => (f / pitch) ** FIT.roarBelow / (1 + (f / pitch) ** (FIT.roarBelow + FIT.roarAbove))));
@@ -435,19 +436,20 @@ function works(gun, count, seed) {
 }
 
 /** What is felt more than heard: the air itself shoved aside, a boom that falls in pitch and is suddenly over. That of
- *  a cannon lies where hardly a loudspeaker gets to. It is heard by its overtones, and dies away instead of ending. */
+ *  a cannon has no pitch at all, or it would be a drum: so much gas tumbles over itself. It dies away instead of ending. */
 function shoved(gun, count, seed) {
   const chance = new Chance(seed), {vast} = gun, long = min(FIT.boomFor * gun.grown(FIT.boomLonger), LONGEST_BOOM) * (1 + 0.9 * vast) / 1000 * chance.one(0.9, 1.1);
   const lowest = FIT.boomPitch / gun.grown(FIT.boomDeepens) * (1 + 0.5 * vast) * chance.one(0.92, 1.08);
   const soon = FIT.boomSoon / 1000 * (1 + 5 * vast) * chance.one(0.85, 1.15), ends = 2 - 0.7 * vast;
-  const loud = gun.mix.thud * FIT.boom * gun.grown(FIT.boomGrows), short = min(count, steps(3 * long * (1 + vast)));
+  const loud = gun.mix.thud * FIT.boom * gun.grown(FIT.boomGrows) * (1 - 0.15 * vast), short = min(count, steps(3 * long * (1 + vast)));
   const uneven = level(band(noise(short, seed + 1), 25, 160)); // no two are alike
+  const tumbling = vast ? level(shaped(noise(short, seed + 2), f => 1 / (1 + (28 / f) ** 4) / (1 + (f / 80) ** 2))) : null;
   let turned = chance.one(0.7, 1.4); // it hits at once
   return drawn(count, (at, i) => {
     if (i >= short) return 0;
     turned += 2 * PI * (lowest + FIT.boomFalls * exp(-at / soon)) / FINE;
-    const over = vast * (0.45 * sin(2 * turned + 0.6) + 0.3 * sin(3 * turned + 1.7));
-    return loud * (sin(turned) + over + (0.35 + 0.35 * vast) * uneven[i]) * exp(-((at / long) ** ends)) * clip(at / 0.0003, 0, 1);
+    const push = vast ? (1 - 0.8 * vast) * sin(turned) + 0.95 * vast * tumbling[i] : sin(turned);
+    return loud * (push + 0.35 * (1 - vast) * uneven[i]) * exp(-((at / long) ** ends)) * clip(at / 0.0003, 0, 1);
   });
 }
 
@@ -596,6 +598,8 @@ function through(sound, parts, {felt, voice, mix, opens, fit, lead, vast}) {
     parted(sound, parts).forEach((part, n) => {
       const {driven, loud} = parts[n];
       add(side, flinched(part, opens, eased).map(one => pressed(one * drive * driven)), loud);
+      if (vast && n > 0) add(side, flinched(part, opens, eased).map((one, i) =>
+        pressed(one * drive * driven) * vast * (n === 1 ? BODY : TORN) * exp(-i / FINE / 0.1)), loud);
       if (vast && n === 2) add(side, flinched(part, opens, eased).map((one, i) => // a cannon cracks once. Or it would only roar, and hiss for seconds
         pressed(one * drive * driven) * vast * (2.6 * exp(-i / FINE / 0.03) - 0.6)), loud);
     });
@@ -658,34 +662,25 @@ export function atTheCheek(side, gun, {seconds = gun.lasts, land = CAMP, seed = 
   return finish(here, seconds * 0.45, {felt, lead, voice: gun.voice, mix: gun.mix, apart: FIT.apart * gun.apart + 0.35 * gun.vast, vast: gun.vast, fit: heardFrom(1, gun)});
 }
 
-/** Steel that is struck: a few notes of its own that die away, the high ones first. `size`: m. */
-function clang(sound, start, size, loud, chance) {
-  const from = steps(start), end = min(sound.length, from + steps(0.7)), lowest = 260 / size * chance.one(0.92, 1.08);
-  for (let number = 0; number < 11; number++) {
-    const pitch = lowest * (1 + number * chance.one(0.5, 0.9)) ** 1.2, part = loud * chance.one(0.3, 1) / (1 + 0.12 * number), turned = chance.one(0, 6);
-    for (let i = from; i < end; i++) {
-      const since = i / FINE - start;
-      sound[i] += part * sin(2 * PI * pitch * since + turned) * exp(-since * (14 + pitch / 90)) * clip(since / 0.0004, 0, 1);
-    }
-  }
+/** Tons of steel that come to rest against oil and springs: a dull knock without a note. Struck like a bell it would
+ *  cling, and nobody hears that behind the shot. */
+function knock(sound, start, size, loud, seed) {
+  const from = steps(start), short = min(sound.length - from, steps(0.3)), pitch = 150 / size;
+  if (short <= 0) return;
+  const dull = level(shaped(noise(short, seed), f => 1 / (1 + (pitch / 3 / f) ** 4) / (1 + (f / pitch) ** 3)));
+  for (let i = 0; i < short; i++) sound[from + i] += loud * dull[i] * exp(-i / FINE / (0.03 + 0.02 * size)) * clip(i / FINE / 0.003, 0, 1);
 }
 
 /** From inside the vehicle it is on, for one of two ears. The steel keeps all but the thump out. In here the gun runs back
- *  and home again, its breech falls open, and the case drops to the floor. */
+ *  and home again. */
 export function fromInside(side, gun, {seconds = gun.lasts, land = CAMP, seed = 1} = {}) {
   const count = steps(seconds), away = max(gun.barrel * 1e-3, 1), {vast} = gun;
-  const steel = sound => shaped(sound, pitch => 0.03 + 1 / (1 + (pitch / 210) ** 2));
+  const steel = sound => shaped(sound, pitch => 0.03 + 0.03 * vast + 1 / (1 + (pitch / (210 + 240 * vast)) ** 2)); // that of a big one gets in everywhere
   const here = resized(steel(muzzle(gun, bang(gun), away, 150, seed)), count);
   add(here, steel(answers(number => thrown(gun, min(count, bang(gun)), 80, seed + 100 + number), away, count, gun.wakes(land), seed + 10 * side)));
-  const metal = new Float64Array(count), chance = new Chance(seed + 40), wide = 0.35 + 0.65 * vast, loud = 0.13 * gun.mix.works * (0.5 + 0.5 * vast);
-  clang(metal, 0.09 + 0.08 * vast, 1.1 * wide, loud, chance); // all the way back
-  clang(metal, 0.2 + 0.32 * vast, 0.8 * wide, 1.2 * loud, chance); // home, and open
-  let falls = 0.32 + 0.55 * vast, strength = 1.1 * loud;
-  for (const wait of [0.17, 0.11, 0.07]) { // the case, and how often it bounces
-    clang(metal, falls * chance.one(0.96, 1.04), 0.42 * wide, strength, chance);
-    falls += wait * (0.7 + 0.5 * vast);
-    strength *= 0.5;
-  }
+  const metal = new Float64Array(count), wide = 0.35 + 0.65 * vast, loud = 0.11 * gun.mix.works * (0.5 + 0.5 * vast);
+  knock(metal, 0.09 + 0.08 * vast, 1.1 * wide, loud, seed + 40); // all the way back
+  knock(metal, 0.2 + 0.32 * vast, 0.8 * wide, 0.8 * loud, seed + 41); // and home
   // Four steel walls throw all of that about for a moment.
   const box = new Chance(seed + 50 + side), train = new Float64Array(steps(0.35));
   train[0] = 1;

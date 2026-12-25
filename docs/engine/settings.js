@@ -58,7 +58,7 @@ export const KINDS = {
       slide("hollow", "Hollow", 0, 1, 0, "", {hint: "rings like a bottle"}),
     ]},
     {name: "Where one hears it", controls: [
-      choose("listener", "Who fires", {own: "Myself", other: "Somebody else", inside: "The vehicle I sit in"}, "own", "from inside: a thump, the breech and the case"),
+      choose("listener", "Who fires", {own: "Myself", other: "Somebody else", inside: "The vehicle I sit in"}, "own", "from inside: a thump, and the gun running back"),
       slide("distance", "How far away", 3, 5000, 18, "m", {log: true, digits: 0, when: THEIRS}),
       slide("angle", "Aimed past me by", 0, 180, 60, "°", {digits: 0, hint: "0: at me, 180: away from me", when: THEIRS}),
       LENGTH,
