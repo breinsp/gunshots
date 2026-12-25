@@ -37,7 +37,7 @@ test("what makes no sense is left as it was, what goes too far is held back", ()
   assert.deepEqual(readFrom(""), plain);
   assert.deepEqual(readFrom("#kind=__proto__&from=toString&action=constructor&barrel=long&bore=&take=x&nothing=1"), plain);
   const want = readFrom("#barrel=1e9&bullet=-5&brake=true&take=-3");
-  assert.deepEqual([want.barrel, want.bullet, want.brake, want.take], [1200, 1, true, 1]);
+  assert.deepEqual([want.barrel, want.bullet, want.brake, want.take], [6500, 1, true, 1]);
 });
 
 test("powder always fits in", () => {

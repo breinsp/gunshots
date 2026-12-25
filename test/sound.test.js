@@ -11,6 +11,7 @@ test("bullets leave about as fast as real ones do", () => {
   about(new Gun({bore: 5.56, bullet: 4, powder: 1.7, case: 1.8, barrel: 508}).velocity, 948, 0.06); // 5.56×45
   about(new Gun({bore: 9, bullet: 8, powder: 0.42, case: 0.8, barrel: 120}).velocity, 370, 0.06); // 9×19
   about(new Gun({bore: 12.7, bullet: 42, powder: 15, case: 17.5, barrel: 737}).velocity, 850, 0.06); // .50
+  about(new Gun({bore: 25, bullet: 185, powder: 92, case: 115, barrel: 2000}).velocity, 1100, 0.06); // 25×137
 });
 
 test("a longer barrel makes the bullet faster and the blast smaller", () => {

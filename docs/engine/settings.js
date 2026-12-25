@@ -43,13 +43,13 @@ const LENGTH = slide("seconds", "Length", 0, 6, 0, "s", {digits: 1, hint: "0: as
 export const KINDS = {
   gun: {name: "Gun", groups: [
     {name: "Cartridge", controls: [
-      slide("bore", "Caliber", 4.5, 40, 7.62, "mm", {log: true}),
-      slide("bullet", "Bullet", 1, 3000, 7.9, "g", {log: true, digits: 1, hint: "heavier: slower, and a harder kick"}),
-      slide("powder", "Powder", 0.1, 30, 1.65, "g", {log: true, hint: "more: louder, deeper and longer"}),
-      slide("case", "Room for it", 0.3, 150, 2.1, "cm³", {log: true, hint: "tight: more pressure"}),
+      slide("bore", "Caliber", 4.5, 155, 7.62, "mm", {log: true}),
+      slide("bullet", "Bullet", 1, 50000, 7.9, "g", {log: true, digits: 1, hint: "heavier: slower, and a harder kick"}),
+      slide("powder", "Powder", 0.1, 12000, 1.65, "g", {log: true, hint: "more: louder, deeper and longer"}),
+      slide("case", "Room for it", 0.3, 25000, 2.1, "cm³", {log: true, hint: "tight: more pressure"}),
     ]},
     {name: "Gun", controls: [
-      slide("barrel", "Barrel", 60, 1200, 415, "mm", {log: true, digits: 0, hint: "short: more is left to go off in front of it"}),
+      slide("barrel", "Barrel", 60, 6500, 415, "mm", {log: true, digits: 0, hint: "short: more is left to go off in front of it"}),
       choose("action", "Action", {gas: "Gas", blowback: "Blowback", pistol: "Pistol", manual: "By hand", open: "Open tube"}, "gas"),
       slide("rpm", "Rounds a minute", 60, 1200, 610, "", {digits: 0, hint: "also how fast the bolt slams", when: {action: SELF_LOADING}}),
       turnOn("brake", "Muzzle brake", "turns the blast back at the firer"),
@@ -58,8 +58,8 @@ export const KINDS = {
       slide("hollow", "Hollow", 0, 1, 0, "", {hint: "rings like a bottle"}),
     ]},
     {name: "Where one hears it", controls: [
-      choose("listener", "Who fires", {own: "Myself", other: "Somebody else"}, "own"),
-      slide("distance", "How far away", 3, 1000, 18, "m", {log: true, digits: 0, when: THEIRS}),
+      choose("listener", "Who fires", {own: "Myself", other: "Somebody else", inside: "The vehicle I sit in"}, "own", "from inside: a thump, the breech and the case"),
+      slide("distance", "How far away", 3, 5000, 18, "m", {log: true, digits: 0, when: THEIRS}),
       slide("angle", "Aimed past me by", 0, 180, 60, "°", {digits: 0, hint: "0: at me, 180: away from me", when: THEIRS}),
       LENGTH,
     ]},
@@ -70,7 +70,7 @@ export const KINDS = {
       part("ring", "Barrel", "the pipe ringing"),
       part("crack", "Bullet", "its crack along the ground", MINE),
       part("thud", "Boom", "the air shoved aside, felt more than heard"),
-      part("works", "Bolt", "metal, right under one's nose, and the crackle ahead of the shot", MINE),
+      part("works", "Bolt", "metal, right under one's nose, and the crackle ahead of the shot", {listener: ["own", "inside"]}),
     ]},
     EAR,
     SURROUNDINGS,
@@ -128,6 +128,10 @@ export const PRESETS = {
     "Shotgun, 12 gauge": {bore: 18.5, bullet: 32, powder: 1.9, case: 3, barrel: 508, action: "manual", flash: 0.7, hollow: 0.06},
     "Grenade launcher, 40 mm": {bore: 40, bullet: 230, powder: 0.33, case: 18, barrel: 300, action: "manual", flash: 0, hollow: 0.5},
     "Rocket launcher": {bore: 40, bullet: 2600, powder: 26, case: 120, barrel: 950, action: "open", flash: 0.9, hollow: 0.1},
+    "Autocannon, 25 mm": {bore: 25, bullet: 185, powder: 92, case: 115, barrel: 2000, action: "gas", rpm: 200, flash: 0.7, brake: true},
+    "Autocannon, 30 mm": {bore: 30, bullet: 390, powder: 150, case: 180, barrel: 2300, action: "gas", rpm: 600, flash: 0.8},
+    "Tank gun, 120 mm": {bore: 120, bullet: 13500, powder: 5600, case: 9800, barrel: 5300, action: "manual", flash: 1},
+    "Howitzer, 155 mm": {bore: 155, bullet: 43500, powder: 9000, case: 19000, barrel: 6000, action: "manual", flash: 1, brake: true},
   },
   explosion: {
     "Rocket": {tnt: 0.65, casing: 1, distance: 14},
