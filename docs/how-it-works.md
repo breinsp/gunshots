@@ -85,6 +85,13 @@ therefore made larger than life: guns with more energy left and a wider barrel a
 they come out, small ones brighter. What the land throws back of a big gun is darkened, so
 that it cracks once and then rolls. *This is taste, not physics.*
 
+## With a silencer
+
+What it takes off the blast is taken off the reach of the wave, so the wave is also shorter. The boom, the roar and what the land sends back
+lose a share of those dB (`hushed...` in `FIT`). The crack a fast bullet tears along the ground is not the gun's, so it stays, and is
+heard from the side as well, where the blast usually covers it. The ear need not shut, so what follows the shot is over sooner. The shares
+were set by comparing with footage of silenced rifles. *They are not worked out from the baffles.*
+
 ## Fitted to recordings
 
 The constants in `FIT` were set by comparing with recordings of a pistol, two rifles, a heavy rifle, a submachine gun,
