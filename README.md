@@ -95,7 +95,9 @@ came out as close as possible to seven studio recordings of guns. No recording, 
   a 7.62×39 rifle, 902 for a 5.56 carbine, 373 for a 9 mm pistol. The shotgun is too fast and the
   rocket launcher far too fast.
 - **One's own rifles, pistols and shotgun** are 4 to 6 dB off those recordings, averaged over pitches and
-  moments. Two takes of one gun are about 3 dB apart. Silenced guns, submachine guns and launchers are 6 to 9 dB off.
+  moments. Two takes of one gun are about 3 dB apart. Submachine guns and launchers are 6 to 9 dB off.
+- **A silencer** takes most of the blast and the boom away, but not the bullet's own crack if that is faster than sound, nor the bolt.
+  Compared with public domain footage of silenced 5.56 rifles: from 250 Hz up its pitches are within 4 dB on average. Below that, cameras hear little.
 - **Cannons** go by the same formulas, stretched to a thousand times the powder. The only recording to compare with was one of an 88 mm gun
   firing blanks: how fast it falls away and how bright its crack is follow that. The rest is judgement.
 - **Shots from far away** had no recordings to compare with. They follow from the near ones and the air.

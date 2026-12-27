@@ -46,3 +46,16 @@ test("the further away, the darker, and the more of it is echo", () => {
   const bright = sounds.map(sound => loudness(sound, 0, 500, 4000, 12000) - loudness(sound, 0, 500, 200, 1000));
   for (let i = 1; i < bright.length; i++) assert.ok(bright[i] < bright[i - 1] - 1, bright.map(one => one.toFixed(1)).join(", "));
 });
+
+test("a silencer takes the boom, but not the crack of a bullet faster than sound", () => {
+  const silenced = {silencer: 30}, beside = {listener: "other", distance: 18}, carbine = "Carbine, 5.56×45", slow = "Pistol, .45";
+  const boom = side => loudness(side, 0, 100, 30, 120) - loudness(side, 0, 100, 200, 10000);
+  assert.ok(boom(fired(carbine, silenced)) < boom(fired(carbine)) - 3, "it booms on");
+  const torn = side => loudness(side, 40, 100, 1500, 7000) - loudness(side, 0, 40, 200, 10000);
+  assert.ok(torn(fired(carbine, {...silenced, ...beside})) > torn(fired(slow, {...silenced, ...beside})) + 10, "nothing is torn open");
+});
+
+test("a silenced shot is over soon", () => {
+  const fades = side => loudness(side, 110, 210) - loudness(side, 5, 20);
+  for (const from of ["Carbine, 5.56×45", "Submachine gun, 9 mm"]) assert.ok(fades(fired(from, {silencer: 30})) < fades(fired(from)) - 5, from);
+});

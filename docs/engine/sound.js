@@ -84,7 +84,7 @@ export const FIT = {
   tail: 1, tailGrows: 0.6, tailFor: 1.1, land: 3.9, // what comes back
   tailLow: 89, tailDeepens: 0.03, tailDull: 20000, tailDuller: 330, // Hz, below which too little stands around to throw it back; Hz, m
   tailAir: 2.6, // times as much air as there is, for all that leaves and wind take
-  hushedBoom: 0.05, hushedTail: 0.12, // of a silencer's dB, what these lose
+  hushedBoom: 0.05, hushedTail: 0.4, hushedThud: 0.35, hushedRoar: 0.4, bared: 0.1, hushedEase: 1.15, // of a silencer's dB, what these lose
   tear: 0.22, bolt: 0.75,
 };
 
@@ -175,6 +175,16 @@ export class Gun {
   /** How much there is behind it, next to a rifle, to some power. */
   grown(power, hushed = FIT.hushedBoom) {
     return clip(this.left * 10 ** (-hushed * this.silencer / 20) / 2500 * (this.bore / 7.62) ** FIT.wide, 0.01, 40) ** power;
+  }
+
+  /** How much of its boom a silencer lets out: it swallows most of the gas that would shove the air aside. */
+  get hushed() {
+    return 10 ** (-FIT.hushedThud * this.silencer / 20);
+  }
+
+  /** How far the bullet's own crack is out from under the blast that usually covers it: 0 without a silencer, 1 with a good one. */
+  get bared() {
+    return 1 - 10 ** (-this.silencer / 20);
   }
 
   /** How far its boom, body and crack are heard apart: 0 for a pistol, 1 for a big rifle. */
@@ -342,7 +352,8 @@ function muzzle(gun, count, distance, angle, seed, rings = 1) {
   const heard = drawn(count, at => mix.wave * pulse(at, peak, lasts));
 
   // The barrel empties behind the wave: a jet faster than sound, whose roar is centred on a pitch its size sets.
-  const empties = gun.room / (0.6 * gun.area * gun.speed) * size ** 0.5 * FIT.roarFor * gun.grown(FIT.roarLonger) * (1 + 20 * gun.vast); // so much gas takes its time
+  const empties = gun.room / (0.6 * gun.area * gun.speed) * size ** 0.5 * FIT.roarFor * gun.grown(FIT.roarLonger) * (1 + 20 * gun.vast) // so much gas takes its time
+    * 10 ** (-FIT.hushedRoar * gun.silencer / 20); // and what cools down in a silencer is soon done roaring
   const wide = gun.bore * 1e-3 * sqrt(max(gun.pressure / AIR, 1));
   const pitch = clip(USUAL * (0.2 * gun.speed / wide / USUAL) ** 1.5 / size ** 0.5, 420, 3500) * FIT.roarPitch;
   const roar = level(shaped(noise(count, seed), f => (f / pitch) ** FIT.roarBelow / (1 + (f / pitch) ** (FIT.roarBelow + FIT.roarAbove))));
@@ -416,12 +427,13 @@ function works(gun, count, seed) {
 
   const chance = new Chance(seed), [back, home, moving, size] = ACTIONS[gun.action];
   const speed = 0.55 / max(gun.interval, 0.06); // m/s
+  const rings = 1 - 0.85 * gun.bared; // with no blast to hide in, it would be heard that these are plain notes
   const all = gun.mix.works * FIT.bolt * WORKS * moving * speed, scrape = band(noise(min(count, steps(0.2)), seed + 5), 900, 7000);
   for (const [when, strength] of [[back, 1], [home, 1.25]]) {
     const start = when * min(gun.interval, 0.13), from = Math.ceil(start * FINE), end = min(count, from + steps(0.4)); // over by then
     const lowest = 230 / size * chance.one(0.9, 1.1); // a steel box this long, in Hz
     for (let number = 0; number < 9; number++) {
-      const pitch = lowest * (1 + number * chance.one(0.55, 0.85)) ** 1.25, loud = all * strength * chance.one(0.4, 1);
+      const pitch = lowest * (1 + number * chance.one(0.55, 0.85)) ** 1.25, loud = rings * all * strength * chance.one(0.4, 1);
       for (let i = from; i < end; i++) {
         const since = i / FINE - start;
         sound[i] += loud * sin(2 * PI * pitch * since) * exp(-since * (90 + pitch / 28));
@@ -441,7 +453,7 @@ function shoved(gun, count, seed) {
   const chance = new Chance(seed), {vast} = gun, long = min(FIT.boomFor * gun.grown(FIT.boomLonger), LONGEST_BOOM) * (1 + 0.9 * vast) / 1000 * chance.one(0.9, 1.1);
   const lowest = FIT.boomPitch / gun.grown(FIT.boomDeepens) * (1 + 0.5 * vast) * chance.one(0.92, 1.08);
   const soon = FIT.boomSoon / 1000 * (1 + 5 * vast) * chance.one(0.85, 1.15), ends = 2 - 0.7 * vast;
-  const loud = gun.mix.thud * FIT.boom * gun.grown(FIT.boomGrows) * (1 - 0.15 * vast), short = min(count, steps(3 * long * (1 + vast)));
+  const loud = gun.hushed * gun.mix.thud * FIT.boom * gun.grown(FIT.boomGrows) * (1 - 0.15 * vast), short = min(count, steps(3 * long * (1 + vast)));
   const uneven = level(band(noise(short, seed + 1), 25, 160)); // no two are alike
   const tumbling = vast ? level(shaped(noise(short, seed + 2), f => 1 / (1 + (28 / f) ** 4) / (1 + (f / 80) ** 2))) : null;
   let turned = chance.one(0.7, 1.4); // it hits at once
@@ -656,7 +668,7 @@ export function atTheCheek(side, gun, {seconds = gun.lasts, land = CAMP, seed = 
   // The land is in front, where it is louder.
   const ahead = number => thrown(gun, min(count, bang(gun)), 80, seed + 100 + number);
   add(here, answers(ahead, away, count, gun.wakes(land), seed + 10 * side));
-  add(here, dragged(gun, count, seed + 20 + side));
+  add(here, dragged(gun, count, seed + 20 + side), 1 - (1 - FIT.bared) * gun.bared);
   const lead = leads(gun), felt = delayed(add(works(gun, count, seed + 3), shoved(gun, count, seed + 4)), lead);
   add(felt, crackle(gun, count, seed + 6));
   return finish(here, seconds * 0.45, {felt, lead, voice: gun.voice, mix: gun.mix, apart: FIT.apart * gun.apart + 0.35 * gun.vast, vast: gun.vast, fit: heardFrom(1, gun)});
@@ -695,12 +707,14 @@ export function fromInside(side, gun, {seconds = gun.lasts, land = CAMP, seed = 
 /** The further away, the less there is to flatten: from there it is heard as it is. */
 const AFAR = {full: 0.5, hard: 2.2, eased: 1.7, opens: 45, bass: 1.1, treble: 0.35, middle: 0};
 const heardFrom = (near, gun) => ({steady: true, ...Object.fromEntries(Object.entries(AFAR).map(([key, far]) =>
-  [key, far + (FIT[key] * (key === "full" ? max(gun.size, 1) ** FIT.fuller * (1 - 0.35 * gun.vast) : 1) - far) * near]))});
+  [key, far + (FIT[key] * (key === "full" ? max(gun.size, 1) ** FIT.fuller * (1 - 0.35 * gun.vast) : 1) - far) * near]).map(
+  ([key, usual]) => [key, key === "eased" ? usual + (FIT.hushedEase - usual) * gun.bared : usual]))}); // an ear need not shut for a silenced one
 
 /** Somebody else's, `distance` m away. */
 export function shot(gun, distance, {seconds = gun.lasts, land = ACROSS, seed = 1, angle = 60} = {}) {
   const out = number => number ? thrown(gun, bang(gun), angle, seed + 100 + number) : muzzle(gun, bang(gun), 1, angle, seed + 100);
   const heard = awayFrom(out, distance, steps(seconds), gun.wakes(land), seed);
+  if (gun.bared) add(heard, dragged(gun, heard.length, seed + 20), FIT.bared * gun.bared / max(distance / 4, 1) ** 0.75); // a silencer cannot take that away
   const near = clip((decibels(gun.blast(distance, angle).peak) - UNFELT) / (FLOODED - UNFELT), 0, 1);
   const felt = shoved(gun, heard.length, seed + 4).map(one => one * near);
   const {voice} = gun, airy = pitch => voice(pitch) * swallowed(pitch, distance / 3); // or the ear would put back what the air took
