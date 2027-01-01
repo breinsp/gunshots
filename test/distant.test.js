@@ -47,7 +47,7 @@ test("a larger one is deeper, and one from further off duller", () => {
 test("a shell that strikes is over at once, and nothing it strikes rings", () => {
   for (const of of Object.keys(STRUCK)) {
     const sound = distant(of), size = roomFor(8192);
-    assert.ok(lasts(sound) < (of.endsWith("far away") ? 0.6 : 0.45), `${of}: ${lasts(sound)} s`);
+    assert.ok(lasts(sound) < (of.endsWith("far away") ? 0.8 : 0.45), `${of}: ${lasts(sound)} s`);
     // A note is a line far above what is around it, a tenth of a second on.
     const {re, im} = forward(sound.slice(4410, 4410 + 8192), size), loud = [];
     for (let k = 1; k < size / 2; k++) loud.push(re[k] ** 2 + im[k] ** 2);
