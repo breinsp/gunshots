@@ -76,7 +76,7 @@ export const MADE_OF = {
  *  or a tank would be a bell. What it knocks loose comes down afterwards. Made by ear. */
 export const STRUCK = {
   "Steel": [
-    {part: "crack", loud: -2, pitch: 2600, dull: 0.9, lasts: 0.012, lean: 0.1, swells: 0.0002, after: 0},
+    {part: "crack", loud: 3, pitch: 2600, dull: 0.9, lasts: 0.012, lean: 0.1, swells: 0.0002, after: 0},
     {part: "boom", loud: 0, pitch: 150, dull: 1.3, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
     {part: "body", loud: -5, pitch: 620, dull: 1.5, lasts: 0.035, lean: 0.2, swells: 0.0006, after: 0},
     {part: "later", loud: -27, pitch: 3200, dull: 0.9, lasts: 0.012, lean: 0, swells: 0.0005, after: 0.03, times: 14, within: 0.22},
