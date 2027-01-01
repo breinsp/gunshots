@@ -38,20 +38,22 @@ const HEARD = {
   inside: {away: 7, starts: 0.8, ground: 1.1, land: 0, fades: 0.45},
 };
 
-/** What goes round and round on the way: below what the roar of the motor gets weaker (Hz). */
+/** What goes round and round on the way: for a motor, below what its roar gets weaker (Hz), and for what only falls, where the air it tears is
+ *  loudest (Hz), how many octaves wide that is, and how often (Hz) and how much it flutters. */
 export const CARRIED = {
   "Motor of a rocket": {low: 380},
   "Motor of a missile": {low: 300},
   "Motor of rocket artillery": {low: 140},
+  "Shell that falls": {tears: 820, wide: 1.1, flutters: 19, much: 0.3},
 };
 
-/** What is heard of it before it hits: for how long (s), around which pitch at first and at the end (Hz), and how many octaves wide that is. */
-export const INCOMING = {
-  "Shell": {lasts: 0.65, start: 170, end: 300, wide: 1.5},
-  "Bomb": {lasts: 0.7, start: 130, end: 230, wide: 1.5},
+/** Right before they hit: where the whistle starts and ends (Hz), how `wide` it is (Hz), how often it `trembles` (Hz) and by how `much`, and how
+ *  loud the `rush` around it is (dB) and where that has its `middle` (Hz). */
+export const WHISTLES = {
+  "Shell": {start: 2300, end: 1050, wide: 45, trembles: 11, much: 0.012, rush: -7, middle: 1500},
+  "Bomb": {start: 1250, end: 480, wide: 28, trembles: 5.5, much: 0.02, rush: -9, middle: 700},
 };
-const AFTER = 0.3; // s it goes on, in case the explosion that cuts it off comes late
-
+const LEAD = 0.8; // s until it hits, where a whistle is loudest
 
 /** Noise whose loudness at each pitch is what `curve` says. */
 export function band(noise, curve, size = roomFor(noise.length)) {
@@ -197,25 +199,44 @@ export function launch(of, {listener = "near", size = 1, seconds = 0, drive = 0,
 
 /** `of`: one of CARRIED. Three seconds that begin as they end. */
 export function carried(of, {size = 1, drive = 0, tone = 0, seed = 1} = {}) {
-  const sound = gas(131072, CARRIED[of].low / size ** 0.7, new Chance(seed * 43 + 5));
+  const count = 131072, chance = new Chance(seed * 43 + 5), {low: weaker, tears, wide, flutters, much} = CARRIED[of];
+  let sound;
+  if (weaker) sound = gas(count, weaker / size ** 0.7, chance);
+  else {
+    const torn = swell(count, flutters, much, chance), slow = swell(count, 2, 0.15, chance);
+    sound = even(band(chance.normal(count), hump(tears / size ** 0.7, wide))).map((one, i) => one * torn[i] * slow[i]);
+  }
   return ended([tone ? band(sound, tilted(tone)) : sound], drive, 0)[0];
 }
 
-/** `of`: one of INCOMING. One rush of air that swells faster and faster until it hits. No whistle, which would be a toy, and nothing in it
- *  flutters: what its loudness does by chance from one moment to the next is taken out. */
-export function incoming(of, {size = 1, drive = 0, tone = 0, seed = 1} = {}) {
-  const {lasts, start, end, wide} = INCOMING[of], count = floor((lasts + AFTER) * RATE), chance = new Chance(seed * 47 + 9), deeper = size ** 0.5;
-  // Two of them, one as it is at first and one as it is at the end: the nearer, the brighter.
-  const even2 = sound => {
-    const loud = band(sound.map(one => one * one), low(18, 1));
-    return sound.map((one, i) => one / sqrt(max(loud[i], 0.05)));
+/** `of`: one of WHISTLES. It hits after 0.8 s, and goes on for a moment in case that comes late. */
+export function whistle(of, {size = 1, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
+  const made = WHISTLES[of], count = floor((LEAD + 0.3) * RATE), chance = new Chance(seed * 47 + 9), higher = (1 + 0.04 * ((seed + 2) % 3 - 1)) / size ** 0.5, turns = chance.one(0, 6);
+  const wavers = chance.normal(8), pitch = new Float64Array(count), loud = (gone, points) => {
+    const next = points.findIndex(([at]) => at >= gone);
+    if (next <= 0) return 10 ** ((next ? points.at(-1)[1] : points[0][1]) / 20);
+    const [[from, low], [until, high]] = [points[next - 1], points[next]];
+    return 10 ** ((low + (high - low) * (gone - from) / (until - from)) / 20);
   };
-  const noise = chance.normal(count + RATE), curve = pitch => f => hump(pitch / deeper, wide)(f) * low(1500, 2)(f) * tilted(tone)(f);
-  const [far, near] = [start, end].map(pitch => even2(even(band(noise, curve(pitch)))).slice(RATE / 2, RATE / 2 + count));
-  const last = 0.15 * RATE, gain = 0.5 * 10 ** (drive / 20);
-  return far.map((one, i) => {
-    const left = max(lasts - i / RATE, 0), gone = 1 - left / lasts; // what is left of its way
-    const loud = (0.06 / (0.06 + left / lasts)) * (1 - exp(-i / RATE / 0.05)) * min(gone * 6, 1);
-    return tanh(gain * loud * ((1 - gone) * one + gone * near[i])) * (i > count - last ? cos((i - count + last) / last * PI / 2) ** 2 : 1);
-  });
+  for (let i = 0; i < count; i++) {
+    const at = i / RATE, step = at / 0.2, under = floor(step);
+    pitch[i] = higher * made.start * (made.end / made.start) ** ((at / LEAD) ** 1.6) * (1 + made.much * sin(2 * PI * made.trembles * at + turns) + 0.01 * (wavers[under] + (wavers[under + 1] - wavers[under]) * (step - under)));
+  }
+  // Noise let through in a narrow band that moves: a clean note would be a toy.
+  const moving = (by, wide) => {
+    const [a, b] = [0, 1].map(() => band(chance.normal(count), low(wide)));
+    let turn = 0;
+    return even(a.map((one, i) => {
+      turn += 2 * PI * pitch[i] * by / RATE;
+      return one * cos(turn) - b[i] * sin(turn);
+    }));
+  };
+  const tone1 = moving(1, made.wide), above = moving(2.02, 2.5 * made.wide), air = even(band(chance.normal(count), f => high(made.middle * 0.5)(f) * low(made.middle * 2)(f)));
+  const rush = (mix.rush ?? 1) * 10 ** (made.rush / 20), much = mix.whistle ?? 1, sound = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    const gone = i / RATE / LEAD;
+    sound[i] = much * loud(gone, [[0, -26], [0.2, -12], [0.6, -4], [1, 0], [1.4, 0]]) * (tone1[i] + 0.16 * above[i]) + rush * loud(gone, [[0, -36], [0.3, -20], [0.7, -7], [1, 0], [1.4, 0]]) * air[i];
+  }
+  const gain = 0.5 * 10 ** (drive / 20), last = 0.2 * RATE;
+  return (tone ? band(sound, tilted(tone)) : sound).map((one, i) => tanh(gain * one) * (i > count - last ? cos((i - count + last) / last * PI / 2) ** 2 : 1));
 }
