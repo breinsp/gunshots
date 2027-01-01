@@ -183,10 +183,10 @@ function cleared(pressed, before) {
   return backward(is, pressed.length);
 }
 
-/** `of`: one of MADE_OF or STRUCK. `size`: 2 is as if everything about it were twice as large. `distance`: m. `mix`: how much of each part. */
-export function distant(of, {size = 1, distance = NEAR, seconds = 0, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
-  const chance = new Chance(seed * 31 + 7), layers = [], farther = distance / NEAR;
-  for (const one of MADE_OF[of] ?? STRUCK[of]) {
+/** All layers of `rows` in one, not pressed yet, `count` samples or as long as it takes. */
+export function layered(rows, {size = 1, farther = 1, seconds = 0, tone = 0, mix = {}, seed = 1, even = 0} = {}) {
+  const chance = new Chance(seed * 31 + 7), layers = [];
+  for (const one of rows) {
     const {times = 1, within = 0, part} = one, loud = (mix[part] ?? 1) * 10 ** ((one.loud + chance.one(-1, 1)) / 20) * (part === "roll" ? farther ** 0.25 : 1);
     for (let n = 0; n < times; n++) {
       // A row of them: some louder than others, and fewer and fewer.
@@ -203,10 +203,15 @@ export function distant(of, {size = 1, distance = NEAR, seconds = 0, drive = 0, 
     const from = Math.trunc(one.after * RATE), long = min(count - from, Math.trunc((ends(one) - one.after) * RATE));
     if (long < 64) continue;
     const at = one.after ? 1 : one.swells < 0.07 ? 0.25 : 1; // the front is there at once
-    const sound = layer({...one, swells: one.swells * at, dull: max(one.dull - tone / 6, 0.3)}, long, chance, air, EVEN[of] ?? (of in STRUCK ? 0.7 : 0));
+    const sound = layer({...one, swells: one.swells * at, dull: max(one.dull - tone / 6, 0.3)}, long, chance, air, even);
     for (let i = 0; i < long; i++) all[from + i] += one.loud * sound[i];
   }
-  // What is louder than an ear takes is pressed into it.
+  return all;
+}
+
+/** What is louder than an ear takes is pressed into it. */
+export function held(all, drive) {
+  const count = all.length;
   const block = Math.trunc(0.05 * RATE);
   let most = 0;
   for (let from = 0; from < count; from += block) {
@@ -217,4 +222,9 @@ export function distant(of, {size = 1, distance = NEAR, seconds = 0, drive = 0, 
   const gain = 10 ** (drive / 20) * 0.5 / sqrt(most || 1), fades = Math.trunc(0.25 * count);
   const pressed = all.map(one => tanh(one * gain)), heard = cleared(pressed, all);
   return heard.map((one, i) => one * (i > count - fades ? cos((i - count + fades) / fades * PI / 2) ** 2 : 1));
+}
+
+/** `of`: one of MADE_OF or STRUCK. `size`: 2 is as if everything about it were twice as large. `distance`: m. `mix`: how much of each part. */
+export function distant(of, {distance = NEAR, drive = 0, ...rest} = {}) {
+  return held(layered(MADE_OF[of] ?? STRUCK[of], {...rest, farther: distance / NEAR, even: EVEN[of] ?? (of in STRUCK ? 0.7 : 0)}), drive);
 }
