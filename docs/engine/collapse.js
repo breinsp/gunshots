@@ -1,7 +1,7 @@
-// Buildings that come down.
+// Buildings, trees and walls that come down.
 //
 // There is no one sound of it: hundreds of pieces break, rub and land, each a short burst of noise, and the heavier the piece, the
-// deeper, longer and louder. What makes it a house or a shed is which pieces there are and when they come.
+// deeper, longer and louder. What makes it a house or a tree is which pieces there are and when they come.
 
 import {backward, forward, roomFor} from "./fft.js";
 import {Chance} from "./chance.js";
@@ -28,6 +28,26 @@ export const FALLS = {
     {part: "pieces", many: 60, from: 0.6, until: 2.0, bunch: 1.7, light: 1400, heavy: 230, few: 1.3, loud: 4, less: 11, lasts: 0.02},
     {part: "crumbs", many: 26, from: 1.2, until: 2.6, bunch: 1.4, light: 1800, heavy: 330, few: 1.5, loud: 1, less: 13, lasts: 0.016},
   ],
+  "Tree": [ // a crack at the foot, the crown through the air, and all its twigs on the ground
+    {part: "cracks", many: 8, from: 0, until: 0.6, bunch: 1.3, light: 1100, heavy: 190, few: 0.9, loud: 17, less: 9, lasts: 0.016, splits: 9},
+    {part: "slides", many: 420, from: 0.3, until: 1.62, bunch: 0.5, light: 5200, heavy: 1500, few: 1.4, loud: -11, less: 10, lasts: 0.02},
+    {part: "lands", many: 4, from: 1.55, until: 1.8, bunch: 1.2, light: 105, heavy: 55, few: 1, loud: 12, less: 5, lasts: 0.03},
+    {part: "pieces", many: 330, from: 1.5, until: 2.35, bunch: 1.3, light: 5200, heavy: 700, few: 1.7, loud: 2, less: 15, lasts: 0.012},
+    {part: "crumbs", many: 60, from: 1.9, until: 2.65, bunch: 1.4, light: 5000, heavy: 1100, few: 1.6, loud: -5, less: 12, lasts: 0.012},
+  ],
+  "Wooden fence": [
+    {part: "cracks", many: 6, from: 0, until: 0.34, bunch: 1.2, light: 1500, heavy: 420, few: 1, loud: 8, less: 8, lasts: 0.01, splits: 6},
+    {part: "lands", many: 3, from: 0.3, until: 0.62, bunch: 1, light: 190, heavy: 110, few: 1, loud: 7, less: 4, lasts: 0.02},
+    {part: "pieces", many: 22, from: 0.22, until: 0.8, bunch: 1.1, light: 1700, heavy: 300, few: 1.3, loud: 4, less: 10, lasts: 0.015},
+    {part: "crumbs", many: 14, from: 0.55, until: 1.05, bunch: 1.3, light: 2400, heavy: 600, few: 1.5, loud: -6, less: 9, lasts: 0.012},
+  ],
+  "Concrete wall": [
+    {part: "cracks", many: 4, from: 0, until: 0.16, bunch: 1, light: 800, heavy: 170, few: 1, loud: 15, less: 6, lasts: 0.016, splits: 4},
+    {part: "slides", many: 30, from: 0.06, until: 0.44, bunch: 0.8, light: 1900, heavy: 300, few: 1.6, loud: -3, less: 12, lasts: 0.03},
+    {part: "lands", many: 3, from: 0.42, until: 0.54, bunch: 1.2, light: 90, heavy: 58, few: 1, loud: 15, less: 4, lasts: 0.03},
+    {part: "pieces", many: 60, from: 0.42, until: 1.15, bunch: 1.9, light: 2100, heavy: 240, few: 1.6, loud: 5, less: 15, lasts: 0.022},
+    {part: "crumbs", many: 45, from: 0.7, until: 1.72, bunch: 1.5, light: 3600, heavy: 700, few: 2, loud: -3, less: 14, lasts: 0.013},
+  ],
 };
 
 /** Noise around `pitch`, as loud as any other. */
@@ -45,7 +65,7 @@ function around(pitch, chance) {
   return sound.map(one => one * even);
 }
 
-/** `of`: one of FALLS. `size`: 2 is a building twice as large. `mix`: how much of each part. */
+/** `of`: one of FALLS. `size`: 2 is one twice as large. `mix`: how much of each part. */
 export function collapse(of, {size = 1, seconds = 0, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
   const chance = new Chance(seed * 37 + 11), kept = new Map(), longer = size ** 0.5;
   const ends = seconds || max(...FALLS[of].map(one => one.until)) * longer + 0.15, count = floor(ends * RATE), all = new Float64Array(count);

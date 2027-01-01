@@ -43,7 +43,7 @@ to use for anything.
 - **Distant explosions**, 300 m to 6 km away: a bomb, shells, a rocket, a crash with its fuel, a vehicle that burns out, a
   missile high up. Each has a character of its own.
 - **Shells that strike** steel or earth with no charge in them, near and far away.
-- **Buildings that fall**: a brick house or a wooden shed, piece by piece.
+- **What falls**: a brick house, a wooden shed, a tree, a fence or a concrete wall, piece by piece.
 - **Passing bullets**, with their crack above the speed of sound and only a rush below it.
 - **Surroundings**: a camp, a town, a forest, a valley, a room, or anything between.
 - **Takes**: the same gun again, a little different each time, as real ones are.

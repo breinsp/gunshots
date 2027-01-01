@@ -128,9 +128,9 @@ export const KINDS = {
     ]},
     EAR,
   ]},
-  collapse: {name: "Building that falls", groups: [
+  collapse: {name: "Something that falls", groups: [
     {name: "What comes down", controls: [
-      choose("of", "Building", Object.fromEntries(Object.keys(FALLS).map(name => [name, name])), "Brick house"),
+      choose("of", "What", Object.fromEntries(Object.keys(FALLS).map(name => [name, name])), "Brick house"),
       slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
       slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"}),
     ]},
