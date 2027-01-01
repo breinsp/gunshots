@@ -40,6 +40,8 @@ to use for anything.
 - **Guns** from their cartridge and barrel: 23 to start from, pistols to a 155 mm howitzer, with muzzle
   brake, silencer, flash, the bolt and kick when it is one's own, and what the crew hears inside a vehicle.
 - **Explosions** from a firecracker to a 50 kg bomb, with splinters.
+- **Distant explosions**, 300 m to 6 km away: a bomb, shells, a rocket, a crash with its fuel, a vehicle that burns out, a
+  missile high up. Each has a character of its own.
 - **Passing bullets**, with their crack above the speed of sound and only a rush below it.
 - **Surroundings**: a camp, a town, a forest, a valley, a room, or anything between.
 - **Takes**: the same gun again, a little different each time, as real ones are.

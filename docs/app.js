@@ -40,7 +40,7 @@ function build() {
     box.append(...group.controls.map(row));
     return box;
   }));
-  $("burst").hidden = kind === "explosion";
+  $("burst").hidden = kind === "explosion" || kind === "distant";
   refresh();
 }
 

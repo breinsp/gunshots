@@ -36,6 +36,10 @@ the bullet lets go of it. The page shows both. Everything the gun sounds like fo
 An **explosion** has the wave, its height and length taken from Kinney and Graham's fit to measured
 explosions, then the rumble of the fireball, and splinters: hundreds of small cracks.
 
+A **distant explosion** is made another way, as by then wind, warm air and slopes have torn its wave into thousands of
+arrivals. It is put together from layers of noise: crack, boom, the roll of the land, fire, and whatever goes off later. How
+loud each layer is, at what pitch and for how long was fitted to recordings of such explosions.
+
 A **passing bullet** faster than sound drags a shock wave along that looks like an N (Whitham). Every
 stone it passes throws that back, one after the other, which makes the tearing sound behind the crack.
 A slower one only stirs the air.
