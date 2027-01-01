@@ -1,3 +1,3 @@
 import {everySlider} from "./sliders.js";
 
-everySlider("whistle");
+everySlider("hinged");

@@ -3,7 +3,8 @@
 import {CLOSE} from "./blast.js";
 import {FALLS} from "./collapse.js";
 import {MADE_OF, STRUCK} from "./distant.js";
-import {CARRIED, ROCKETS, WHISTLES} from "./rockets.js";
+import {HINGED} from "./doors.js";
+import {CARRIED, INCOMING, ROCKETS} from "./rockets.js";
 import {CAMP} from "./sound.js";
 
 const slide = (key, label, low, high, start, unit = "", {log = false, digits = 2, hint = "", when = null} = {}) =>
@@ -145,16 +146,12 @@ export const KINDS = {
     ]},
     EAR,
   ]},
-  carried: {name: "Motor, or a falling shell", groups: [
+  carried: {name: "Motor on its way", groups: [
     {name: "What flies", controls: [among("Kind", CARRIED), SIZE]},
     EAR,
   ]},
-  whistle: {name: "Whistle before it hits", groups: [
-    {name: "What comes down", controls: [among("Kind", WHISTLES), SIZE]},
-    {name: "Mix", controls: [
-      part("whistle", "Whistle", "torn air, in a narrow band"),
-      part("rush", "Rush", "the air around it"),
-    ]},
+  incoming: {name: "Shell that comes in", groups: [
+    {name: "What comes down", controls: [among("Kind", INCOMING), SIZE]},
     EAR,
   ]},
   strike: {name: "Shell that strikes", groups: [
@@ -169,6 +166,18 @@ export const KINDS = {
       part("body", "Body", "what was struck"),
       part("later", "And then", "what gives way behind it", {of: striking("later")}),
       part("roll", "Roll", "the land after it", {of: striking("roll")}),
+    ]},
+    EAR,
+  ]},
+  hinged: {name: "Door, gate or switch", groups: [
+    {name: "What moves", controls: [
+      choose("of", "What", Object.fromEntries(Object.keys(HINGED).map(name => [name, name])), "Door that closes"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: heavier, deeper and slower"}),
+    ]},
+    {name: "Mix", controls: [
+      part("latch", "Latch", "the iron, or the button of a switch"),
+      part("hinge", "Hinge", "what it does on its way", {of: Object.keys(HINGED).filter(name => !name.startsWith("Switch"))}),
+      part("blow", "Blow", "the leaf against its frame", {of: Object.keys(HINGED).filter(name => !name.startsWith("Switch"))}),
     ]},
     EAR,
   ]},
@@ -240,8 +249,9 @@ export const PRESETS = {
   blast: Object.fromEntries(Object.keys(CLOSE).map(name => [`${name}, up close`, {of: name}])),
   rocket: Object.fromEntries(Object.keys(ROCKETS).map(name => [name, {of: name}])),
   carried: Object.fromEntries(Object.keys(CARRIED).map(name => [name, {of: name}])),
-  whistle: Object.fromEntries(Object.keys(WHISTLES).map(name => [`${name}, coming down`, {of: name}])),
+  incoming: Object.fromEntries(Object.keys(INCOMING).map(name => [`${name}, coming in`, {of: name}])),
   strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
+  hinged: Object.fromEntries(Object.keys(HINGED).map(name => [name, {of: name}])),
   collapse: Object.fromEntries(Object.keys(FALLS).map(name => [name, {of: name}])),
   bullet: {
     "Rifle, close": {bore: 7.62, slender: 3.5, velocity: 700, miss: 1.2},
@@ -321,8 +331,8 @@ export function surprise(settings) {
     Object.assign(now, {of: oneOf(Object.keys(ROCKETS)), size: roughly(0.5, 2), listener: oneOf(["near", "far", "own"])});
   } else if (now.kind === "carried") {
     Object.assign(now, {of: oneOf(Object.keys(CARRIED)), size: roughly(0.5, 2)});
-  } else if (now.kind === "whistle") {
-    Object.assign(now, {of: oneOf(Object.keys(WHISTLES)), size: roughly(0.5, 2)});
+  } else if (now.kind === "incoming") {
+    Object.assign(now, {of: oneOf(Object.keys(INCOMING)), size: roughly(0.5, 2)});
   } else if (now.kind === "strike") {
     Object.assign(now, {of: oneOf(Object.keys(STRUCK)), size: roughly(0.5, 2)});
   } else if (now.kind === "collapse") {
