@@ -9,7 +9,7 @@ const worked = want => workOut(want, pieces(want)[0]);
 export function everySlider(kind, part = 0, parts = 1) {
   for (const {type, key, label, low, high, options, when} of controls(kind).filter((_, i) => i % parts === part)) {
     test(`${kind}: ${label}`, () => {
-      const base = {kind, ...(key === "seconds" ? {} : {seconds: 0.8})};
+      const base = {kind, ...(key === "seconds" ? {} : {seconds: kind === "collapse" || kind === "distant" ? 3 : 0.8})};
       for (const [other, fits] of Object.entries(when ?? {})) base[other] = fits[0];
       const usual = heldTo(base), before = worked(usual);
       for (const value of type === "slide" ? [low, high] : type === "choose" ? Object.keys(options) : [true, false]) {

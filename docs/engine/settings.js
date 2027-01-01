@@ -1,5 +1,7 @@
 // What can be changed. The page builds itself from this, and so does the command line.
 
+import {FALLS} from "./collapse.js";
+import {MADE_OF, STRUCK} from "./distant.js";
 import {CAMP} from "./sound.js";
 
 const slide = (key, label, low, high, start, unit = "", {log = false, digits = 2, hint = "", when = null} = {}) =>
@@ -38,6 +40,8 @@ const EAR = {name: "The ear", controls: [
   slide("tone", "Dark or bright", -4, 4, 0, "dB/oct", {digits: 1}),
 ]};
 
+const rolling = part => Object.keys(MADE_OF).filter(name => MADE_OF[name].some(one => one.part === part)); // those that have one
+const striking = part => Object.keys(STRUCK).filter(name => STRUCK[name].some(one => one.part === part));
 const LENGTH = slide("seconds", "Length", 0, 6, 0, "s", {digits: 1, hint: "0: as long as it takes"});
 
 export const KINDS = {
@@ -91,6 +95,54 @@ export const KINDS = {
     EAR,
     SURROUNDINGS,
   ]},
+  distant: {name: "Distant explosion", groups: [
+    {name: "What goes off", controls: [
+      choose("of", "Kind", Object.fromEntries(Object.keys(MADE_OF).map(name => [name, name])), "Bomb"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
+    ]},
+    {name: "Where one hears it", controls: [
+      slide("distance", "How far away", 300, 6000, 1000, "m", {log: true, digits: 0}),
+      slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"}),
+    ]},
+    {name: "Mix", controls: [
+      part("crack", "Crack", "what is left of its front"),
+      part("boom", "Boom", "the blow"),
+      part("roll", "Roll", "the land, long after it", {of: rolling("roll")}),
+      part("fire", "Fire", "fuel that goes up", {of: rolling("fire")}),
+      part("later", "And then", "what goes off after it", {of: rolling("later")}),
+    ]},
+    EAR,
+  ]},
+  strike: {name: "Shell that strikes", groups: [
+    {name: "What it strikes", controls: [
+      choose("of", "Target", Object.fromEntries(Object.keys(STRUCK).map(name => [name, name])), "Steel", "a shot of solid metal, no charge in it"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
+      LENGTH,
+    ]},
+    {name: "Mix", controls: [
+      part("crack", "Crack", "metal against it"),
+      part("boom", "Blow", "its weight"),
+      part("body", "Body", "what was struck"),
+      part("later", "And then", "what gives way behind it", {of: striking("later")}),
+      part("roll", "Roll", "the land after it", {of: striking("roll")}),
+    ]},
+    EAR,
+  ]},
+  collapse: {name: "Building that falls", groups: [
+    {name: "What comes down", controls: [
+      choose("of", "Building", Object.fromEntries(Object.keys(FALLS).map(name => [name, name])), "Brick house"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
+      slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"}),
+    ]},
+    {name: "Mix", controls: [
+      part("cracks", "Cracks", "what breaks first"),
+      part("slides", "Slide", "it gives way"),
+      part("lands", "Weight", "walls and beams that land"),
+      part("pieces", "Pieces", "bricks or boards"),
+      part("crumbs", "Crumbs", "what runs down after it"),
+    ]},
+    EAR,
+  ]},
   bullet: {name: "Passing bullet", groups: [
     {name: "Bullet", controls: [
       slide("bore", "Caliber", 4.5, 40, 7.62, "mm", {log: true}),
@@ -140,6 +192,9 @@ export const PRESETS = {
     "Artillery shell": {tnt: 7, casing: 1.8, distance: 60},
     "Big bomb, far off": {tnt: 50, casing: 0.6, distance: 700},
   },
+  distant: Object.fromEntries(Object.keys(MADE_OF).map(name => [`${name}, far away`, {of: name}])),
+  strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
+  collapse: Object.fromEntries(Object.keys(FALLS).map(name => [name, {of: name}])),
   bullet: {
     "Rifle, close": {bore: 7.62, slender: 3.5, velocity: 700, miss: 1.2},
     "Rifle, farther off": {bore: 7.62, slender: 3.5, velocity: 700, miss: 9},
@@ -212,9 +267,15 @@ export function surprise(settings) {
     });
   } else if (now.kind === "explosion") {
     Object.assign(now, {tnt: roughly(0.01, 30), casing: between(0, 2), distance: roughly(5, 300)});
+  } else if (now.kind === "strike") {
+    Object.assign(now, {of: oneOf(Object.keys(STRUCK)), size: roughly(0.5, 2)});
+  } else if (now.kind === "collapse") {
+    Object.assign(now, {of: oneOf(Object.keys(FALLS)), size: roughly(0.5, 2)});
+  } else if (now.kind === "distant") {
+    Object.assign(now, {of: oneOf(Object.keys(MADE_OF)), size: roughly(0.5, 2), distance: roughly(300, 4000)});
   } else {
     Object.assign(now, {bore: roughly(4.5, 20), slender: between(1.5, 5), velocity: between(200, 1200), miss: roughly(0.4, 25)});
   }
-  if (now.kind !== "bullet") Object.assign(now, oneOf(Object.values(PLACES)));
+  if (now.kind === "gun" || now.kind === "explosion") Object.assign(now, oneOf(Object.values(PLACES)));
   return heldTo(now);
 }
