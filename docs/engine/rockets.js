@@ -56,7 +56,7 @@ export const WHISTLES = {
 const LEAD = 0.8; // s until it hits, where a whistle is loudest
 
 /** Noise whose loudness at each pitch is what `curve` says. */
-function band(noise, curve, size = roomFor(noise.length)) {
+export function band(noise, curve, size = roomFor(noise.length)) {
   const all = forward(noise, size);
   for (let k = 0; k <= size / 2; k++) {
     const gain = curve(k * RATE / size);
@@ -65,9 +65,9 @@ function band(noise, curve, size = roomFor(noise.length)) {
   }
   return backward(all, noise.length);
 }
-const low = (hertz, steep = 2) => f => 1 / sqrt(1 + (f / hertz) ** (2 * steep));
+export const low = (hertz, steep = 2) => f => 1 / sqrt(1 + (f / hertz) ** (2 * steep));
 const high = (hertz, steep = 2) => f => (f / hertz) ** steep / sqrt(1 + (f / hertz) ** (2 * steep));
-const hump = (hertz, wide) => f => exp(-0.7 * (log2(max(f, 1) / hertz) / wide) ** 2); // half as loud `wide` octaves away
+export const hump = (hertz, wide) => f => exp(-0.7 * (log2(max(f, 1) / hertz) / wide) ** 2); // half as loud `wide` octaves away
 
 function even(sound) {
   let sum = 1e-18;
@@ -211,7 +211,7 @@ export function carried(of, {size = 1, drive = 0, tone = 0, seed = 1} = {}) {
 
 /** `of`: one of WHISTLES. It hits after 0.8 s, and goes on for a moment in case that comes late. */
 export function whistle(of, {size = 1, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
-  const made = WHISTLES[of], count = floor((LEAD + 0.3) * RATE), chance = new Chance(seed * 47 + 9), higher = chance.one(0.96, 1.04) / size ** 0.5, turns = chance.one(0, 6);
+  const made = WHISTLES[of], count = floor((LEAD + 0.3) * RATE), chance = new Chance(seed * 47 + 9), higher = (1 + 0.04 * ((seed + 2) % 3 - 1)) / size ** 0.5, turns = chance.one(0, 6);
   const wavers = chance.normal(8), pitch = new Float64Array(count), loud = (gone, points) => {
     const next = points.findIndex(([at]) => at >= gone);
     if (next <= 0) return 10 ** ((next ? points.at(-1)[1] : points[0][1]) / 20);

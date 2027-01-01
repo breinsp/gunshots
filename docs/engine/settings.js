@@ -3,6 +3,8 @@
 import {CLOSE} from "./blast.js";
 import {FALLS} from "./collapse.js";
 import {MADE_OF, STRUCK} from "./distant.js";
+import {HINGED} from "./doors.js";
+import {SLOW} from "./slow.js";
 import {CARRIED, ROCKETS, WHISTLES} from "./rockets.js";
 import {CAMP} from "./sound.js";
 
@@ -172,6 +174,22 @@ export const KINDS = {
     ]},
     EAR,
   ]},
+  slow: {name: "Slow bullet that goes past", groups: [
+    {name: "What goes past", controls: [among("Kind", SLOW), SIZE]},
+    EAR,
+  ]},
+  hinged: {name: "Door, gate, switch or radio key", groups: [
+    {name: "What moves", controls: [
+      choose("of", "What", Object.fromEntries(Object.keys(HINGED).map(name => [name, name])), "Door that closes"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: heavier, deeper and slower"}),
+    ]},
+    {name: "Mix", controls: [
+      part("latch", "Latch", "the iron, or the button of a switch"),
+      part("hinge", "Hinge", "what it does on its way", {of: Object.keys(HINGED).filter(name => name.includes("that"))}),
+      part("blow", "Blow", "the leaf against its frame", {of: Object.keys(HINGED).filter(name => !name.startsWith("Switch"))}),
+    ]},
+    EAR,
+  ]},
   collapse: {name: "Something that falls", groups: [
     {name: "What comes down", controls: [
       choose("of", "What", Object.fromEntries(Object.keys(FALLS).map(name => [name, name])), "Brick house"),
@@ -242,6 +260,8 @@ export const PRESETS = {
   carried: Object.fromEntries(Object.keys(CARRIED).map(name => [name, {of: name}])),
   whistle: Object.fromEntries(Object.keys(WHISTLES).map(name => [`${name}, coming down`, {of: name}])),
   strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
+  slow: Object.fromEntries(Object.keys(SLOW).map(name => [`${name}, going past`, {of: name}])),
+  hinged: Object.fromEntries(Object.keys(HINGED).map(name => [name, {of: name}])),
   collapse: Object.fromEntries(Object.keys(FALLS).map(name => [name, {of: name}])),
   bullet: {
     "Rifle, close": {bore: 7.62, slender: 3.5, velocity: 700, miss: 1.2},
