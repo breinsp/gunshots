@@ -2,6 +2,7 @@
 
 import {forward, roomFor} from "./fft.js";
 import {ACROSS, CAMP, Charge, Gun, PURE, RATE, SOUND, atTheCheek, decibels, explosion, fromInside, passing, shot, toPeak} from "./sound.js";
+import {collapse} from "./collapse.js";
 import {distant} from "./distant.js";
 import {LAND} from "./settings.js";
 
@@ -33,6 +34,7 @@ export function workOut(want, piece) {
     return explosion(chargeOf(want), distance, {seconds, land: landOf(want), seed});
   }
   if (want.kind === "distant" || want.kind === "strike") return distant(want.of, {...want, mix: want, seed});
+  if (want.kind === "collapse") return collapse(want.of, {...want, mix: want, seed});
   return passing(want.bore, want.slender * want.bore, want.velocity, want.miss, {seconds: want.miss < 6 ? 0.7 : 0.9, seed, mix: mixOf(want)});
 }
 
@@ -69,7 +71,7 @@ function factsOf(want) {
     ];
   }
   if (want.kind === "distant") return [["It takes to get there", (want.distance / SOUND).toFixed(1), "s"]];
-  if (want.kind === "strike") return [];
+  if (want.kind === "strike" || want.kind === "collapse") return [];
   const mach = want.velocity / SOUND;
   return [["Times the speed of sound", mach.toFixed(2), ""], ["So it", mach > 1 ? "cracks" : "only rushes", ""]];
 }

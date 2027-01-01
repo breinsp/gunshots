@@ -1,5 +1,6 @@
 // What can be changed. The page builds itself from this, and so does the command line.
 
+import {FALLS} from "./collapse.js";
 import {MADE_OF, STRUCK} from "./distant.js";
 import {CAMP} from "./sound.js";
 
@@ -40,6 +41,7 @@ const EAR = {name: "The ear", controls: [
 ]};
 
 const rolling = part => Object.keys(MADE_OF).filter(name => MADE_OF[name].some(one => one.part === part)); // those that have one
+const striking = part => Object.keys(STRUCK).filter(name => STRUCK[name].some(one => one.part === part));
 const LENGTH = slide("seconds", "Length", 0, 6, 0, "s", {digits: 1, hint: "0: as long as it takes"});
 
 export const KINDS = {
@@ -121,7 +123,23 @@ export const KINDS = {
       part("crack", "Crack", "metal against it"),
       part("boom", "Blow", "its weight"),
       part("body", "Body", "what was struck"),
-      part("later", "Debris", "what comes down after it", {of: Object.keys(STRUCK).filter(name => STRUCK[name].some(one => one.part === "later"))}),
+      part("later", "And then", "what gives way behind it", {of: striking("later")}),
+      part("roll", "Roll", "the land after it", {of: striking("roll")}),
+    ]},
+    EAR,
+  ]},
+  collapse: {name: "Building that falls", groups: [
+    {name: "What comes down", controls: [
+      choose("of", "Building", Object.fromEntries(Object.keys(FALLS).map(name => [name, name])), "Brick house"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
+      slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"}),
+    ]},
+    {name: "Mix", controls: [
+      part("cracks", "Cracks", "what breaks first"),
+      part("slides", "Slide", "it gives way"),
+      part("lands", "Weight", "walls and beams that land"),
+      part("pieces", "Pieces", "bricks or boards"),
+      part("crumbs", "Crumbs", "what runs down after it"),
     ]},
     EAR,
   ]},
@@ -176,6 +194,7 @@ export const PRESETS = {
   },
   distant: Object.fromEntries(Object.keys(MADE_OF).map(name => [`${name}, far away`, {of: name}])),
   strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
+  collapse: Object.fromEntries(Object.keys(FALLS).map(name => [name, {of: name}])),
   bullet: {
     "Rifle, close": {bore: 7.62, slender: 3.5, velocity: 700, miss: 1.2},
     "Rifle, farther off": {bore: 7.62, slender: 3.5, velocity: 700, miss: 9},
@@ -250,6 +269,8 @@ export function surprise(settings) {
     Object.assign(now, {tnt: roughly(0.01, 30), casing: between(0, 2), distance: roughly(5, 300)});
   } else if (now.kind === "strike") {
     Object.assign(now, {of: oneOf(Object.keys(STRUCK)), size: roughly(0.5, 2)});
+  } else if (now.kind === "collapse") {
+    Object.assign(now, {of: oneOf(Object.keys(FALLS)), size: roughly(0.5, 2)});
   } else if (now.kind === "distant") {
     Object.assign(now, {of: oneOf(Object.keys(MADE_OF)), size: roughly(0.5, 2), distance: roughly(300, 4000)});
   } else {

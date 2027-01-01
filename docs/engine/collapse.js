@@ -18,15 +18,15 @@ export const FALLS = {
     {part: "cracks", many: 9, from: 0, until: 0.62, bunch: 0.8, light: 1500, heavy: 300, few: 1.1, loud: 9, less: 9, lasts: 0.016, splits: 7},
     {part: "slides", many: 100, from: 0.42, until: 1.3, bunch: 0.6, light: 2200, heavy: 190, few: 2, loud: 4, less: 17, lasts: 0.03},
     {part: "lands", many: 9, from: 0.98, until: 1.75, bunch: 1.3, light: 120, heavy: 55, few: 1, loud: 15, less: 6, lasts: 0.034},
-    {part: "bricks", many: 250, from: 0.95, until: 3.1, bunch: 2.2, light: 2300, heavy: 170, few: 2.2, loud: 8, less: 20, lasts: 0.028},
+    {part: "pieces", many: 250, from: 0.95, until: 3.1, bunch: 2.2, light: 2300, heavy: 170, few: 2.2, loud: 8, less: 20, lasts: 0.028},
     {part: "crumbs", many: 150, from: 1.4, until: 4.15, bunch: 1.7, light: 3600, heavy: 420, few: 2.4, loud: 3, less: 19, lasts: 0.017},
   ],
   "Wooden shed": [
     {part: "cracks", many: 11, from: 0, until: 0.75, bunch: 0.9, light: 1300, heavy: 330, few: 1.2, loud: 8, less: 8, lasts: 0.013, splits: 9},
     {part: "slides", many: 45, from: 0.3, until: 1.0, bunch: 0.7, light: 1900, heavy: 260, few: 1.6, loud: -1, less: 12, lasts: 0.022},
     {part: "lands", many: 5, from: 0.62, until: 1.2, bunch: 1.2, light: 190, heavy: 85, few: 1, loud: 11, less: 5, lasts: 0.03},
-    {part: "boards", many: 60, from: 0.6, until: 2.0, bunch: 1.7, light: 1400, heavy: 230, few: 1.3, loud: 4, less: 11, lasts: 0.02},
-    {part: "settles", many: 26, from: 1.2, until: 2.6, bunch: 1.4, light: 1800, heavy: 330, few: 1.5, loud: 1, less: 13, lasts: 0.016},
+    {part: "pieces", many: 60, from: 0.6, until: 2.0, bunch: 1.7, light: 1400, heavy: 230, few: 1.3, loud: 4, less: 11, lasts: 0.02},
+    {part: "crumbs", many: 26, from: 1.2, until: 2.6, bunch: 1.4, light: 1800, heavy: 330, few: 1.5, loud: 1, less: 13, lasts: 0.016},
   ],
 };
 

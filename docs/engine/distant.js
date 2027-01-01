@@ -18,26 +18,6 @@ const {PI, abs, cos, exp, log2, max, min, sqrt, tanh} = Math;
  *  `lean`, `swells` (s until it is there), `after` (s), and for a whole row of them how many `times` `within` how many s. */
 export const MADE_OF = {
   "Bomb": [
-    {part: "boom", loud: -6.6, pitch: 35, dull: 1.44, lasts: 0.373, lean: 0.71, swells: 0.0062, after: 0},
-    {part: "roll", loud: -12.1, pitch: 61, dull: 1.61, lasts: 1.900, lean: 0.00, swells: 1.0000, after: 0},
-    {part: "crack", loud: -12.3, pitch: 288, dull: 2.47, lasts: 1.000, lean: 0.00, swells: 0.0148, after: 0},
-  ],
-  "Bomb A": [
-    {part: "crack", loud: 2, pitch: 190, dull: 0.95, lasts: 0.014, lean: 0.1, swells: 0.0002, after: 0},
-    {part: "crack", loud: 0, pitch: 232, dull: 1.5, lasts: 0.12, lean: 0.24, swells: 0.002, after: 0},
-    {part: "boom", loud: 2.5, pitch: 55, dull: 1.5, lasts: 0.25, lean: 0.08, swells: 0.004, after: 0},
-    {part: "roll", loud: -14, pitch: 120, dull: 1.5, lasts: 1.9, lean: 0.17, swells: 0.2, after: 0},
-  ],
-  "Bomb B": [
-    {part: "crack", loud: 3, pitch: 190, dull: 0.9, lasts: 0.014, lean: 0.1, swells: 0.0002, after: 0},
-    {part: "crack", loud: -1, pitch: 232, dull: 1.5, lasts: 0.09, lean: 0.24, swells: 0.002, after: 0},
-    {part: "boom", loud: 1, pitch: 55, dull: 1.5, lasts: 0.16, lean: 0.08, swells: 0.004, after: 0},
-    {part: "later", loud: 2, pitch: 150, dull: 1.3, lasts: 0.07, lean: 0.25, swells: 0.0008, after: 0.17},
-    {part: "later", loud: 0, pitch: 60, dull: 1.5, lasts: 0.2, lean: 0.1, swells: 0.004, after: 0.18},
-    {part: "roll", loud: -14, pitch: 115, dull: 1.5, lasts: 2.3, lean: 0.17, swells: 0.3, after: 0.25},
-    {part: "later", loud: -12.5, pitch: 105, dull: 1.6, lasts: 0.3, lean: 0.2, swells: 0.08, after: 0.8, times: 5, within: 3},
-  ],
-  "Bomb C": [
     {part: "crack", loud: 4, pitch: 150, dull: 1.2, lasts: 0.016, lean: 0.2, swells: 0.0003, after: 0},
     {part: "crack", loud: 1, pitch: 190, dull: 2, lasts: 0.11, lean: 0.5, swells: 0.002, after: 0},
     {part: "boom", loud: 5, pitch: 38, dull: 2, lasts: 0.45, lean: 0.4, swells: 0.005, after: 0},
@@ -94,21 +74,21 @@ export const MADE_OF = {
   ],
 };
 
-/** What is heard of a shot without a charge in it that strikes something: hard, heavy and over at once. Steel this thick does not ring,
- *  or a tank would be a bell. What it knocks loose comes down afterwards. Made by ear. */
+/** What is heard of a shot without a charge in it that strikes something: many tons take a blow, so nearly all of it lies below 200 Hz, and
+ *  the crack on top is over at once. Steel this thick does not ring, or a tank would be a bell. Made by ear. */
 export const STRUCK = {
   "Steel": [
-    {part: "crack", loud: 3, pitch: 2600, dull: 0.9, lasts: 0.012, lean: 0.1, swells: 0.0002, after: 0},
-    {part: "boom", loud: 0, pitch: 150, dull: 1.3, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
-    {part: "body", loud: -5, pitch: 620, dull: 1.5, lasts: 0.035, lean: 0.2, swells: 0.0006, after: 0},
-    {part: "later", loud: -27, pitch: 3200, dull: 0.9, lasts: 0.012, lean: 0, swells: 0.0005, after: 0.03, times: 14, within: 0.22},
-  ],
-  "Steel A": [
     {part: "crack", loud: 2, pitch: 900, dull: 1.0, lasts: 0.008, lean: 0.1, swells: 0.0001, after: 0},
     {part: "body", loud: 2, pitch: 210, dull: 2, lasts: 0.034, lean: 0.3, swells: 0.0006, after: 0},
     {part: "boom", loud: 5, pitch: 70, dull: 2, lasts: 0.085, lean: 0.4, swells: 0.0012, after: 0},
   ],
-  "Steel B": [
+  "Steel, far away": [
+    {part: "crack", loud: -3, pitch: 495, dull: 1.0, lasts: 0.0136, lean: 0.1, swells: 0.0003, after: 0},
+    {part: "body", loud: 2, pitch: 168, dull: 2, lasts: 0.0578, lean: 0.3, swells: 0.0018, after: 0},
+    {part: "boom", loud: 5, pitch: 56, dull: 2, lasts: 0.1445, lean: 0.4, swells: 0.0036, after: 0},
+    {part: "roll", loud: -17, pitch: 90, dull: 2, lasts: 0.35, lean: 0.3, swells: 0.04, after: 0.02},
+  ],
+  "Steel, gone through": [
     {part: "crack", loud: 1, pitch: 800, dull: 1.0, lasts: 0.009, lean: 0.1, swells: 0.0001, after: 0},
     {part: "body", loud: 2, pitch: 180, dull: 2, lasts: 0.04, lean: 0.3, swells: 0.0006, after: 0},
     {part: "boom", loud: 5, pitch: 62, dull: 2, lasts: 0.09, lean: 0.4, swells: 0.0012, after: 0},
@@ -116,60 +96,23 @@ export const STRUCK = {
     {part: "later", loud: -6, pitch: 120, dull: 2.2, lasts: 0.07, lean: 0.4, swells: 0.003, after: 0.09},
     {part: "roll", loud: -15, pitch: 75, dull: 2.2, lasts: 0.3, lean: 0.4, swells: 0.05, after: 0.1},
   ],
-  "Steel C": [
-    {part: "crack", loud: 2, pitch: 1400, dull: 0.8, lasts: 0.009, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "boom", loud: 1, pitch: 120, dull: 1.3, lasts: 0.05, lean: 0.3, swells: 0.0006, after: 0},
-    {part: "body", loud: -5, pitch: 330, dull: 1.5, lasts: 0.09, lean: 0.2, swells: 0.001, after: 0.008},
-    {part: "later", loud: -12, pitch: 3600, dull: 0.8, lasts: 0.1, lean: 0.1, swells: 0.004, after: 0.012},
-    {part: "later", loud: -20, pitch: 2400, dull: 0.9, lasts: 0.012, lean: 0, swells: 0.0004, after: 0.06, times: 22, within: 0.4},
+  "Steel, gone through, far away": [
+    {part: "crack", loud: -4, pitch: 440, dull: 1.0, lasts: 0.0153, lean: 0.1, swells: 0.0003, after: 0},
+    {part: "body", loud: 2, pitch: 144, dull: 2, lasts: 0.068, lean: 0.3, swells: 0.0018, after: 0},
+    {part: "boom", loud: 5, pitch: 49.6, dull: 2, lasts: 0.153, lean: 0.4, swells: 0.0036, after: 0},
+    {part: "roll", loud: -15, pitch: 60, dull: 2.2, lasts: 0.51, lean: 0.4, swells: 0.15, after: 0.1},
+    {part: "roll", loud: -17, pitch: 90, dull: 2, lasts: 0.35, lean: 0.3, swells: 0.04, after: 0.02},
   ],
-  "Earth A": [
-    {part: "crack", loud: 2, pitch: 1150, dull: 1.0, lasts: 0.006, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "crack", loud: 2, pitch: 800, dull: 1.1, lasts: 0.01, lean: 0.2, swells: 0.0003, after: 0.012},
-    {part: "boom", loud: -4, pitch: 130, dull: 1.4, lasts: 0.03, lean: 0.3, swells: 0.001, after: 0.012},
-  ],
-  "Earth B": [
+  "Earth": [
     {part: "crack", loud: 0, pitch: 700, dull: 1.1, lasts: 0.009, lean: 0.1, swells: 0.0001, after: 0},
     {part: "body", loud: -1, pitch: 240, dull: 1.8, lasts: 0.03, lean: 0.3, swells: 0.0008, after: 0.006},
     {part: "boom", loud: 6, pitch: 54, dull: 1.9, lasts: 0.12, lean: 0.4, swells: 0.0015, after: 0.006},
-    {part: "later", loud: -24, pitch: 420, dull: 1.6, lasts: 0.02, lean: 0.1, swells: 0.002, after: 0.3, times: 24, within: 0.8},
-  ],
-  "Earth C": [
-    {part: "crack", loud: 2, pitch: 1150, dull: 1.0, lasts: 0.007, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "body", loud: 1, pitch: 420, dull: 1.2, lasts: 0.035, lean: 0.2, swells: 0.0008, after: 0.01},
-    {part: "boom", loud: 1, pitch: 90, dull: 1.4, lasts: 0.055, lean: 0.4, swells: 0.0015, after: 0.01},
-    {part: "later", loud: -14, pitch: 1500, dull: 0.9, lasts: 0.2, lean: 0.1, swells: 0.03, after: 0.03},
-    {part: "later", loud: -21, pitch: 900, dull: 1.0, lasts: 0.012, lean: 0, swells: 0.0006, after: 0.35, times: 40, within: 1.0},
-  ],
-  "Steel, far away": [
-    {part: "crack", loud: -7, pitch: 1300, dull: 1.1, lasts: 0.02, lean: 0.2, swells: 0.0006, after: 0},
-    {part: "boom", loud: 0, pitch: 125, dull: 1.4, lasts: 0.075, lean: 0.3, swells: 0.002, after: 0},
-    {part: "body", loud: -6, pitch: 420, dull: 1.6, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
-    {part: "roll", loud: -24, pitch: 160, dull: 1.4, lasts: 0.22, lean: 0.4, swells: 0.04, after: 0.03},
-  ],
-  "Earth": [
-    {part: "crack", loud: -9, pitch: 1100, dull: 1.0, lasts: 0.014, lean: 0.1, swells: 0.0004, after: 0},
-    {part: "boom", loud: 0, pitch: 75, dull: 1.3, lasts: 0.075, lean: 0.4, swells: 0.002, after: 0},
-    {part: "body", loud: -9, pitch: 330, dull: 1.3, lasts: 0.06, lean: 0.2, swells: 0.002, after: 0},
-    {part: "later", loud: -27, pitch: 700, dull: 1.0, lasts: 0.016, lean: 0, swells: 0.001, after: 0.22, times: 34, within: 0.8},
   ],
   "Earth, far away": [
-    {part: "crack", loud: -13, pitch: 700, dull: 1.2, lasts: 0.02, lean: 0.2, swells: 0.001, after: 0},
-    {part: "boom", loud: 0, pitch: 70, dull: 1.4, lasts: 0.1, lean: 0.4, swells: 0.003, after: 0},
-    {part: "body", loud: -9, pitch: 260, dull: 1.5, lasts: 0.07, lean: 0.3, swells: 0.002, after: 0},
-    {part: "roll", loud: -24, pitch: 110, dull: 1.4, lasts: 0.25, lean: 0.4, swells: 0.05, after: 0.03},
-  ],
-  "Wall": [
-    {part: "crack", loud: -3, pitch: 1900, dull: 0.9, lasts: 0.016, lean: 0.1, swells: 0.0003, after: 0},
-    {part: "boom", loud: 0, pitch: 110, dull: 1.3, lasts: 0.055, lean: 0.3, swells: 0.0015, after: 0},
-    {part: "body", loud: -7, pitch: 480, dull: 1.3, lasts: 0.05, lean: 0.2, swells: 0.001, after: 0},
-    {part: "later", loud: -23, pitch: 1000, dull: 1.0, lasts: 0.02, lean: 0.1, swells: 0.0008, after: 0.14, times: 26, within: 0.75},
-  ],
-  "Wall, far away": [
-    {part: "crack", loud: -8, pitch: 1000, dull: 1.1, lasts: 0.022, lean: 0.2, swells: 0.0008, after: 0},
-    {part: "boom", loud: 0, pitch: 95, dull: 1.4, lasts: 0.08, lean: 0.3, swells: 0.002, after: 0},
-    {part: "body", loud: -7, pitch: 360, dull: 1.5, lasts: 0.06, lean: 0.3, swells: 0.0015, after: 0},
-    {part: "later", loud: -30, pitch: 500, dull: 1.3, lasts: 0.03, lean: 0.2, swells: 0.002, after: 0.2, times: 14, within: 0.5},
+    {part: "crack", loud: -5, pitch: 385, dull: 1.1, lasts: 0.0153, lean: 0.1, swells: 0.0003, after: 0},
+    {part: "body", loud: -1, pitch: 192, dull: 1.8, lasts: 0.051, lean: 0.3, swells: 0.0024, after: 0.006},
+    {part: "boom", loud: 6, pitch: 43.2, dull: 1.9, lasts: 0.204, lean: 0.4, swells: 0.0045, after: 0.006},
+    {part: "roll", loud: -17, pitch: 90, dull: 2, lasts: 0.35, lean: 0.3, swells: 0.04, after: 0.02},
   ],
 };
 
@@ -188,14 +131,14 @@ function evened(sound, long, even) {
 }
 
 /** Noise of a layer, `count` samples of it. Each octave is over at its own time. */
-function layer({pitch, dull, lasts, lean, swells, narrow = 0}, count, chance, air, steady) {
+function layer({pitch, dull, lasts, lean, swells}, count, chance, air, steady) {
   const size = roomFor(count), {re, im} = forward(chance.normal(count), size), half = size / 2, each = RATE / size;
   const loud = new Float64Array(half + 1);
   let all = 0;
   for (let k = 1; k <= half; k++) {
     const f = k * each;
     if (f < 18) continue;
-    loud[k] = 1 / sqrt((1 + (pitch / f) ** 5) * (1 + (f / 1.3 / pitch) ** (2 * dull)) * (1 + (narrow * (f / pitch - pitch / f)) ** 2));
+    loud[k] = 1 / sqrt((1 + (pitch / f) ** 5) * (1 + (f / 1.3 / pitch) ** (2 * dull)));
     all += loud[k] ** 2;
   }
   const even = sqrt(half / all), heard = new Float64Array(count);

@@ -40,6 +40,11 @@ A **distant explosion** is made another way, as by then wind, warm air and slope
 arrivals. It is put together from layers of noise: crack, boom, the roll of the land, fire, and whatever goes off later. How
 loud each layer is, at what pitch and for how long was fitted to recordings of such explosions.
 
+A **shell that strikes** is made of the same layers: nearly all of it is the weight of what was struck, with a short crack on top.
+
+A **building that falls** is hundreds of pieces that break, rub and land, each a short burst of noise. The heavier a piece, the
+deeper, longer and louder. Recordings of demolitions show that it is not one steady rush: single pieces stand out all the time.
+
 A **passing bullet** faster than sound drags a shock wave along that looks like an N (Whitham). Every
 stone it passes throws that back, one after the other, which makes the tearing sound behind the crack.
 A slower one only stirs the air.
