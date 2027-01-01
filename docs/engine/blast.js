@@ -11,8 +11,8 @@ import {backward, forward, roomFor} from "./fft.js";
 const RATE = 44100;
 const RUMBLE = 450; // Hz: after the blow there is next to nothing above it
 
-/** What each is made of: layers as in distant.js. Each has a course of its own, so that one knows
- *  it without having seen it. `drive`: dB, how hard it is pressed: what is small and dry stays as it is.
+/** What each is made of: layers as in distant.js. Each is one single blow of noise,
+ *  broad at first and darker by the moment: a low tone with a crack on top would be a toy drum. `drive`: dB, how hard it is pressed: what is small and dry stays as it is.
  *  `blows`: s, how long there is something bright in it, and
  *  `dark`: Hz, where what comes after that ends. A bomb is as dark by itself. */
 export const CLOSE = {
@@ -24,37 +24,10 @@ export const CLOSE = {
     {part: "roll", loud: -4, pitch: 75, dull: 1.9, lasts: 2.2, lean: 0.4, swells: 0.6, after: 0.4},
     {part: "later", loud: -2, pitch: 52, dull: 2.1, lasts: 0.5, lean: 0.4, swells: 0.15, after: 1.3, times: 5, within: 4},
   ]},
-  "Artillery shell": {drive: 6, blows: 0.05, dark: 800, layers: [ // heavy, and it tears: many cracks at once
-    {part: "crack", loud: 7, pitch: 620, dull: 0.9, lasts: 0.012, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "tear", loud: 6, pitch: 330, dull: 1.6, lasts: 0.018, lean: 0.2, swells: 0.0015, after: 0.014, times: 26, within: 0.34},
-    {part: "boom", loud: 13, pitch: 46, dull: 2, lasts: 0.28, lean: 0.35, swells: 0.002, after: 0},
-    {part: "later", loud: -3, pitch: 50, dull: 2.2, lasts: 0.35, lean: 0.3, swells: 0.12, after: 0.45},
-    {part: "roll", loud: -7, pitch: 66, dull: 2.1, lasts: 0.7, lean: 0.35, swells: 0.3, after: 0.3},
-  ]},
-  "Guided missile": {drive: 5, blows: 0.04, layers: [ // a hard slap with all its weight, and then the air it pushes ahead of it
-    {part: "crack", loud: 14, pitch: 700, dull: 0.9, lasts: 0.011, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "body", loud: 9, pitch: 170, dull: 1.6, lasts: 0.03, lean: 0.3, swells: 0.0005, after: 0},
-    {part: "boom", loud: 14, pitch: 50, dull: 2.1, lasts: 0.045, lean: 0.2, swells: 0.0015, after: 0},
-    {part: "push", loud: 13, pitch: 42, dull: 2.1, lasts: 0.38, lean: 0.1, swells: 0.22, after: 0.2},
-    {part: "push", loud: 1, pitch: 190, dull: 1.8, lasts: 0.26, lean: 0.1, swells: 0.22, after: 0.2},
-  ]},
-  "Rocket": {drive: 4, blows: 0.15, layers: [ // two blows: its jet, high and sharp, and then the charge
-    {part: "crack", loud: 11, pitch: 1300, dull: 1, lasts: 0.007, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "body", loud: 2, pitch: 130, dull: 1.6, lasts: 0.04, lean: 0.3, swells: 0.001, after: 0},
-    {part: "second", loud: 11, pitch: 480, dull: 1, lasts: 0.012, lean: 0.15, swells: 0.0001, after: 0.1},
-    {part: "second", loud: 15, pitch: 54, dull: 2, lasts: 0.17, lean: 0.35, swells: 0.0015, after: 0.1},
-    {part: "roll", loud: -1, pitch: 68, dull: 2.1, lasts: 0.32, lean: 0.3, swells: 0.1, after: 0.2},
-  ]},
-  "Hand grenade": {drive: 2, blows: 0.035, layers: [ // short, dry and hard, with a deep thump under it
-    {part: "crack", loud: 13, pitch: 480, dull: 1.05, lasts: 0.0075, lean: 0.1, swells: 0.0001, after: 0},
-    {part: "body", loud: 9, pitch: 220, dull: 1.6, lasts: 0.016, lean: 0.2, swells: 0.0003, after: 0},
-    {part: "boom", loud: 16, pitch: 54, dull: 2.2, lasts: 0.055, lean: 0.2, swells: 0.001, after: 0},
-    {part: "roll", loud: -8, pitch: 75, dull: 2.1, lasts: 0.14, lean: 0.3, swells: 0.03, after: 0.05},
-  ]},
-  "Small grenade": {drive: 0, blows: 0.03, layers: [ // a soft, low thump, round and without a crack
-    {part: "boom", loud: 13, pitch: 60, dull: 2.4, lasts: 0.17, lean: 0.1, swells: 0.06, after: 0},
-    {part: "body", loud: 3, pitch: 150, dull: 2.4, lasts: 0.05, lean: 0.1, swells: 0.01, after: 0},
-    {part: "crack", loud: -8, pitch: 600, dull: 1.6, lasts: 0.012, lean: 0.1, swells: 0.001, after: 0},
+  "Artillery shell": {drive: 6, blows: 0.07, dark: 800, layers: [ // one blow, broad at first and darker by the moment, and it tears
+    {part: "blow", loud: 10, pitch: 50, dull: 0.85, lasts: 0.12, lean: 0.8, swells: 0.0001, after: 0},
+    {part: "tear", loud: 0, pitch: 210, dull: 1.3, lasts: 0.024, lean: 0.3, swells: 0.006, after: 0.02, times: 44, within: 0.34},
+    {part: "roll", loud: 0, pitch: 66, dull: 1.6, lasts: 0.6, lean: 0.5, swells: 0.12, after: 0.05},
   ]},
 };
 
