@@ -72,6 +72,47 @@ export const MADE_OF = {
   ],
 };
 
+/** What is heard of a shot without a charge in it that strikes something: hard, heavy and over at once. Steel this thick does not ring,
+ *  or a tank would be a bell. What it knocks loose comes down afterwards. Made by ear. */
+export const STRUCK = {
+  "Steel": [
+    {part: "crack", loud: -2, pitch: 2600, dull: 0.9, lasts: 0.012, lean: 0.1, swells: 0.0002, after: 0},
+    {part: "boom", loud: 0, pitch: 150, dull: 1.3, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
+    {part: "body", loud: -5, pitch: 620, dull: 1.5, lasts: 0.035, lean: 0.2, swells: 0.0006, after: 0},
+    {part: "later", loud: -27, pitch: 3200, dull: 0.9, lasts: 0.012, lean: 0, swells: 0.0005, after: 0.03, times: 14, within: 0.22},
+  ],
+  "Steel, far away": [
+    {part: "crack", loud: -7, pitch: 1300, dull: 1.1, lasts: 0.02, lean: 0.2, swells: 0.0006, after: 0},
+    {part: "boom", loud: 0, pitch: 125, dull: 1.4, lasts: 0.075, lean: 0.3, swells: 0.002, after: 0},
+    {part: "body", loud: -6, pitch: 420, dull: 1.6, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
+    {part: "roll", loud: -24, pitch: 160, dull: 1.4, lasts: 0.22, lean: 0.4, swells: 0.04, after: 0.03},
+  ],
+  "Earth": [
+    {part: "crack", loud: -9, pitch: 1100, dull: 1.0, lasts: 0.014, lean: 0.1, swells: 0.0004, after: 0},
+    {part: "boom", loud: 0, pitch: 75, dull: 1.3, lasts: 0.075, lean: 0.4, swells: 0.002, after: 0},
+    {part: "body", loud: -9, pitch: 330, dull: 1.3, lasts: 0.06, lean: 0.2, swells: 0.002, after: 0},
+    {part: "later", loud: -27, pitch: 700, dull: 1.0, lasts: 0.016, lean: 0, swells: 0.001, after: 0.22, times: 34, within: 0.8},
+  ],
+  "Earth, far away": [
+    {part: "crack", loud: -13, pitch: 700, dull: 1.2, lasts: 0.02, lean: 0.2, swells: 0.001, after: 0},
+    {part: "boom", loud: 0, pitch: 70, dull: 1.4, lasts: 0.1, lean: 0.4, swells: 0.003, after: 0},
+    {part: "body", loud: -9, pitch: 260, dull: 1.5, lasts: 0.07, lean: 0.3, swells: 0.002, after: 0},
+    {part: "roll", loud: -24, pitch: 110, dull: 1.4, lasts: 0.25, lean: 0.4, swells: 0.05, after: 0.03},
+  ],
+  "Wall": [
+    {part: "crack", loud: -3, pitch: 1900, dull: 0.9, lasts: 0.016, lean: 0.1, swells: 0.0003, after: 0},
+    {part: "boom", loud: 0, pitch: 110, dull: 1.3, lasts: 0.055, lean: 0.3, swells: 0.0015, after: 0},
+    {part: "body", loud: -7, pitch: 480, dull: 1.3, lasts: 0.05, lean: 0.2, swells: 0.001, after: 0},
+    {part: "later", loud: -23, pitch: 1000, dull: 1.0, lasts: 0.02, lean: 0.1, swells: 0.0008, after: 0.14, times: 26, within: 0.75},
+  ],
+  "Wall, far away": [
+    {part: "crack", loud: -8, pitch: 1000, dull: 1.1, lasts: 0.022, lean: 0.2, swells: 0.0008, after: 0},
+    {part: "boom", loud: 0, pitch: 95, dull: 1.4, lasts: 0.08, lean: 0.3, swells: 0.002, after: 0},
+    {part: "body", loud: -7, pitch: 360, dull: 1.5, lasts: 0.06, lean: 0.3, swells: 0.0015, after: 0},
+    {part: "later", loud: -30, pitch: 500, dull: 1.3, lasts: 0.03, lean: 0.2, swells: 0.002, after: 0.2, times: 14, within: 0.5},
+  ],
+};
+
 /** Small ones come as one thump, and only large ones in gusts. How far each octave of the noise is evened out: 0 not at all, 1 wholly. */
 const EVEN = {"Hand grenade": 0.8, "Small grenade": 0.8, "Missile, high up": 0.8, "Rocket": 0.6, "Tank shell": 0.4, "Burning vehicle": 0.3};
 
@@ -139,10 +180,10 @@ function cleared(pressed, before) {
   return backward(is, pressed.length);
 }
 
-/** `of`: one of MADE_OF. `size`: 2 is as if everything about it were twice as large. `distance`: m. `mix`: how much of each part. */
+/** `of`: one of MADE_OF or STRUCK. `size`: 2 is as if everything about it were twice as large. `distance`: m. `mix`: how much of each part. */
 export function distant(of, {size = 1, distance = NEAR, seconds = 0, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
   const chance = new Chance(seed * 31 + 7), layers = [], farther = distance / NEAR;
-  for (const one of MADE_OF[of]) {
+  for (const one of MADE_OF[of] ?? STRUCK[of]) {
     const {times = 1, within = 0, part} = one, loud = (mix[part] ?? 1) * 10 ** ((one.loud + chance.one(-1, 1)) / 20) * (part === "roll" ? farther ** 0.25 : 1);
     for (let n = 0; n < times; n++) {
       // A row of them: some louder than others, and fewer and fewer.
@@ -159,7 +200,7 @@ export function distant(of, {size = 1, distance = NEAR, seconds = 0, drive = 0, 
     const from = Math.trunc(one.after * RATE), long = min(count - from, Math.trunc((ends(one) - one.after) * RATE));
     if (long < 64) continue;
     const at = one.after ? 1 : one.swells < 0.07 ? 0.25 : 1; // the front is there at once
-    const sound = layer({...one, swells: one.swells * at, dull: max(one.dull - tone / 6, 0.3)}, long, chance, air, EVEN[of] ?? 0);
+    const sound = layer({...one, swells: one.swells * at, dull: max(one.dull - tone / 6, 0.3)}, long, chance, air, EVEN[of] ?? (of in STRUCK ? 0.7 : 0));
     for (let i = 0; i < long; i++) all[from + i] += one.loud * sound[i];
   }
   // What is louder than an ear takes is pressed into it.

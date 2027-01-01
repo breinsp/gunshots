@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {MADE_OF, distant} from "../docs/engine/distant.js";
+import {MADE_OF, STRUCK, distant} from "../docs/engine/distant.js";
 import {forward, roomFor} from "../docs/engine/fft.js";
 
 const RATE = 44100;
@@ -42,4 +42,18 @@ test("a bomb rolls on, and a missile high up is a bright crack that is over at o
 test("a larger one is deeper, and one from further off duller", () => {
   assert.ok(share(distant("Tank shell", {size: 2.5}), 0, 120) > share(distant("Tank shell", {size: 0.5}), 0, 120));
   assert.ok(share(distant("Rocket", {distance: 5000}), 2000, 20000) < share(distant("Rocket", {distance: 500}), 2000, 20000));
+});
+
+test("a shell that strikes is over at once, and nothing it strikes rings", () => {
+  for (const of of Object.keys(STRUCK)) {
+    const sound = distant(of), size = roomFor(8192);
+    assert.ok(lasts(sound) < 0.3, `${of}: ${lasts(sound)} s`);
+    // A note is a line far above what is around it, a tenth of a second on.
+    const {re, im} = forward(sound.slice(4410, 4410 + 8192), size), loud = [];
+    for (let k = 1; k < size / 2; k++) loud.push(re[k] ** 2 + im[k] ** 2);
+    for (let k = 60; k < 900; k++) {
+      const around = loud.slice(k - 30, k + 30).sort((a, b) => a - b)[30];
+      assert.ok(loud[k] < 200 * around + 1e-6, `${of} rings at ${(k * RATE / size).toFixed(0)} Hz`);
+    }
+  }
 });

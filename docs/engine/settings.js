@@ -1,6 +1,6 @@
 // What can be changed. The page builds itself from this, and so does the command line.
 
-import {MADE_OF} from "./distant.js";
+import {MADE_OF, STRUCK} from "./distant.js";
 import {CAMP} from "./sound.js";
 
 const slide = (key, label, low, high, start, unit = "", {log = false, digits = 2, hint = "", when = null} = {}) =>
@@ -111,6 +111,20 @@ export const KINDS = {
     ]},
     EAR,
   ]},
+  strike: {name: "Shell that strikes", groups: [
+    {name: "What it strikes", controls: [
+      choose("of", "Target", Object.fromEntries(Object.keys(STRUCK).map(name => [name, name])), "Steel", "a shot of solid metal, no charge in it"),
+      slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"}),
+      LENGTH,
+    ]},
+    {name: "Mix", controls: [
+      part("crack", "Crack", "metal against it"),
+      part("boom", "Blow", "its weight"),
+      part("body", "Body", "what was struck"),
+      part("later", "Debris", "what comes down after it", {of: Object.keys(STRUCK).filter(name => STRUCK[name].some(one => one.part === "later"))}),
+    ]},
+    EAR,
+  ]},
   bullet: {name: "Passing bullet", groups: [
     {name: "Bullet", controls: [
       slide("bore", "Caliber", 4.5, 40, 7.62, "mm", {log: true}),
@@ -161,6 +175,7 @@ export const PRESETS = {
     "Big bomb, far off": {tnt: 50, casing: 0.6, distance: 700},
   },
   distant: Object.fromEntries(Object.keys(MADE_OF).map(name => [`${name}, far away`, {of: name}])),
+  strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
   bullet: {
     "Rifle, close": {bore: 7.62, slender: 3.5, velocity: 700, miss: 1.2},
     "Rifle, farther off": {bore: 7.62, slender: 3.5, velocity: 700, miss: 9},
@@ -233,6 +248,8 @@ export function surprise(settings) {
     });
   } else if (now.kind === "explosion") {
     Object.assign(now, {tnt: roughly(0.01, 30), casing: between(0, 2), distance: roughly(5, 300)});
+  } else if (now.kind === "strike") {
+    Object.assign(now, {of: oneOf(Object.keys(STRUCK)), size: roughly(0.5, 2)});
   } else if (now.kind === "distant") {
     Object.assign(now, {of: oneOf(Object.keys(MADE_OF)), size: roughly(0.5, 2), distance: roughly(300, 4000)});
   } else {
