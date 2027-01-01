@@ -13,6 +13,7 @@ test("no take is another one's, a bomb rolls on, and a shell is a shorter one of
   const fades = of => within(blast(of), 0, 0.3) - within(blast(of), 1, 1.5);
   assert.ok(fades("Bomb") < 14);
   assert.ok(fades("Artillery shell") > fades("Bomb") + 4);
+  assert.ok(fades("Hand grenade") > fades("Artillery shell") + 4);
 });
 
 test("after the blow nothing bright is left, only a low rumble", () => {

@@ -122,11 +122,10 @@ export const KINDS = {
   blast: {name: "Explosion up close", groups: [
     {name: "What goes off", controls: [among("Kind", CLOSE), SIZE, slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"})]},
     {name: "Mix", controls: [
-      part("crack", "Crack", "the wave itself", {of: closeBy("crack")}),
-      part("blow", "Blow", "all of it at once", {of: closeBy("blow")}),
+      part("crack", "Crack", "the wave itself"),
       part("tear", "Tear", "air that is torn", {of: closeBy("tear")}),
       part("body", "Body", "the charge", {of: closeBy("body")}),
-      part("boom", "Boom", "its weight", {of: closeBy("boom")}),
+      part("boom", "Boom", "its weight"),
       part("later", "And then", "the ground", {of: closeBy("later")}),
       part("roll", "Roll", "the land after it", {of: closeBy("roll")}),
     ]},
