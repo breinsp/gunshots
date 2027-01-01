@@ -2,8 +2,10 @@
 
 import {forward, roomFor} from "./fft.js";
 import {ACROSS, CAMP, Charge, Gun, PURE, RATE, SOUND, atTheCheek, decibels, explosion, fromInside, passing, shot, toPeak} from "./sound.js";
+import {blast} from "./blast.js";
 import {collapse} from "./collapse.js";
 import {distant} from "./distant.js";
+import {carried, launch, whistle} from "./rockets.js";
 import {LAND} from "./settings.js";
 
 const only = (settings, keys) => Object.fromEntries(keys.filter(key => key in settings).map(key => [key, settings[key]]));
@@ -20,7 +22,7 @@ function landOf(want) {
 }
 
 /** The pieces a sound is worked out in, which can be done side by side: an ear each. */
-export const pieces = want => want.kind === "gun" && want.listener !== "other" ? [1, 2] : [0];
+export const pieces = want => want.kind === "gun" && want.listener !== "other" ? [1, 2] : want.kind === "rocket" && want.listener === "own" ? [0, 1] : [0];
 
 /** One of them. */
 export function workOut(want, piece) {
@@ -34,6 +36,10 @@ export function workOut(want, piece) {
     return explosion(chargeOf(want), distance, {seconds, land: landOf(want), seed});
   }
   if (want.kind === "distant" || want.kind === "strike") return distant(want.of, {...want, mix: want, seed});
+  if (want.kind === "blast") return blast(want.of, {...want, mix: want, seed});
+  if (want.kind === "rocket") return launch(want.of, {...want, mix: want, seed})[piece];
+  if (want.kind === "carried") return carried(want.of, {...want, seed});
+  if (want.kind === "whistle") return whistle(want.of, {...want, mix: want, seed});
   if (want.kind === "collapse") return collapse(want.of, {...want, mix: want, seed});
   return passing(want.bore, want.slender * want.bore, want.velocity, want.miss, {seconds: want.miss < 6 ? 0.7 : 0.9, seed, mix: mixOf(want)});
 }
@@ -71,7 +77,7 @@ function factsOf(want) {
     ];
   }
   if (want.kind === "distant") return [["It takes to get there", (want.distance / SOUND).toFixed(1), "s"]];
-  if (want.kind === "strike" || want.kind === "collapse") return [];
+  if (!("velocity" in want)) return [];
   const mach = want.velocity / SOUND;
   return [["Times the speed of sound", mach.toFixed(2), ""], ["So it", mach > 1 ? "cracks" : "only rushes", ""]];
 }

@@ -40,9 +40,11 @@ to use for anything.
 - **Guns** from their cartridge and barrel: 23 to start from, pistols to a 155 mm howitzer, with muzzle
   brake, silencer, flash, the bolt and kick when it is one's own, and what the crew hears inside a vehicle.
 - **Explosions** from a firecracker to a 50 kg bomb, with splinters.
+- **Explosions up close**, made by ear: a bomb, shells, a missile, a rocket and grenades, each with a course of its own.
 - **Distant explosions**, 300 m to 6 km away: a bomb, shells, a rocket, a crash with its fuel, a vehicle that burns out, a
   missile high up. Each has a character of its own.
 - **Shells that strike** steel or earth with no charge in them, near and far away.
+- **Rockets and missiles** as they are fired, near, far away and by oneself, their motors, and the whistle of what comes down.
 - **What falls**: a brick house, a wooden shed, a tree, a fence or a concrete wall, piece by piece.
 - **Passing bullets**, with their crack above the speed of sound and only a rush below it.
 - **Surroundings**: a camp, a town, a forest, a valley, a room, or anything between.

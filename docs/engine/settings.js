@@ -1,7 +1,9 @@
 // What can be changed. The page builds itself from this, and so does the command line.
 
+import {CLOSE} from "./blast.js";
 import {FALLS} from "./collapse.js";
 import {MADE_OF, STRUCK} from "./distant.js";
+import {CARRIED, ROCKETS, WHISTLES} from "./rockets.js";
 import {CAMP} from "./sound.js";
 
 const slide = (key, label, low, high, start, unit = "", {log = false, digits = 2, hint = "", when = null} = {}) =>
@@ -42,6 +44,10 @@ const EAR = {name: "The ear", controls: [
 
 const rolling = part => Object.keys(MADE_OF).filter(name => MADE_OF[name].some(one => one.part === part)); // those that have one
 const striking = part => Object.keys(STRUCK).filter(name => STRUCK[name].some(one => one.part === part));
+const closeBy = part => Object.keys(CLOSE).filter(name => CLOSE[name].layers.some(one => one.part === part));
+const popping = Object.keys(ROCKETS).filter(name => ROCKETS[name].pop);
+const SIZE = slide("size", "Size", 0.3, 3, 1, "×", {log: true, hint: "larger: deeper and longer"});
+const among = (label, list) => choose("of", label, Object.fromEntries(Object.keys(list).map(name => [name, name])), Object.keys(list)[0]);
 const LENGTH = slide("seconds", "Length", 0, 6, 0, "s", {digits: 1, hint: "0: as long as it takes"});
 
 export const KINDS = {
@@ -110,6 +116,45 @@ export const KINDS = {
       part("roll", "Roll", "the land, long after it", {of: rolling("roll")}),
       part("fire", "Fire", "fuel that goes up", {of: rolling("fire")}),
       part("later", "And then", "what goes off after it", {of: rolling("later")}),
+    ]},
+    EAR,
+  ]},
+  blast: {name: "Explosion up close", groups: [
+    {name: "What goes off", controls: [among("Kind", CLOSE), SIZE, slide("seconds", "Length", 0, 12, 0, "s", {digits: 1, hint: "0: as long as it takes"})]},
+    {name: "Mix", controls: [
+      part("crack", "Crack", "the wave itself"),
+      part("body", "Body", "the charge", {of: closeBy("body")}),
+      part("boom", "Boom", "its weight", {of: closeBy("boom")}),
+      part("second", "Second blow", "the charge behind the first", {of: closeBy("second")}),
+      part("push", "Push", "the air it shoves ahead", {of: closeBy("push")}),
+      part("later", "And then", "the ground", {of: closeBy("later")}),
+      part("roll", "Roll", "the land after it", {of: closeBy("roll")}),
+    ]},
+    EAR,
+  ]},
+  rocket: {name: "Rocket that is fired", groups: [
+    {name: "Rocket", controls: [among("Kind", ROCKETS), SIZE]},
+    {name: "Where one hears it", controls: [
+      choose("listener", "Who fires", {near: "Somebody near", far: "Somebody far away", own: "Myself"}, "near", "myself: on the shoulder, or inside of what fires it"),
+      LENGTH,
+    ]},
+    {name: "Mix", controls: [
+      part("roar", "Roar", "the motor"),
+      part("pop", "Thump", "what throws it out", {of: popping}),
+      part("ground", "Ground", "the gas that beats on it"),
+      part("land", "Land", "what hills send back", {listener: ["far"]}),
+    ]},
+    EAR,
+  ]},
+  carried: {name: "Motor, or a falling shell", groups: [
+    {name: "What flies", controls: [among("Kind", CARRIED), SIZE]},
+    EAR,
+  ]},
+  whistle: {name: "Whistle before it hits", groups: [
+    {name: "What comes down", controls: [among("Kind", WHISTLES), SIZE]},
+    {name: "Mix", controls: [
+      part("whistle", "Whistle", "torn air, in a narrow band"),
+      part("rush", "Rush", "the air around it"),
     ]},
     EAR,
   ]},
@@ -193,6 +238,10 @@ export const PRESETS = {
     "Big bomb, far off": {tnt: 50, casing: 0.6, distance: 700},
   },
   distant: Object.fromEntries(Object.keys(MADE_OF).map(name => [`${name}, far away`, {of: name}])),
+  blast: Object.fromEntries(Object.keys(CLOSE).map(name => [`${name}, up close`, {of: name}])),
+  rocket: Object.fromEntries(Object.keys(ROCKETS).map(name => [name, {of: name}])),
+  carried: Object.fromEntries(Object.keys(CARRIED).map(name => [name, {of: name}])),
+  whistle: Object.fromEntries(Object.keys(WHISTLES).map(name => [`${name}, coming down`, {of: name}])),
   strike: Object.fromEntries(Object.keys(STRUCK).map(name => [name, {of: name}])),
   collapse: Object.fromEntries(Object.keys(FALLS).map(name => [name, {of: name}])),
   bullet: {
@@ -267,6 +316,14 @@ export function surprise(settings) {
     });
   } else if (now.kind === "explosion") {
     Object.assign(now, {tnt: roughly(0.01, 30), casing: between(0, 2), distance: roughly(5, 300)});
+  } else if (now.kind === "blast") {
+    Object.assign(now, {of: oneOf(Object.keys(CLOSE)), size: roughly(0.5, 2)});
+  } else if (now.kind === "rocket") {
+    Object.assign(now, {of: oneOf(Object.keys(ROCKETS)), size: roughly(0.5, 2), listener: oneOf(["near", "far", "own"])});
+  } else if (now.kind === "carried") {
+    Object.assign(now, {of: oneOf(Object.keys(CARRIED)), size: roughly(0.5, 2)});
+  } else if (now.kind === "whistle") {
+    Object.assign(now, {of: oneOf(Object.keys(WHISTLES)), size: roughly(0.5, 2)});
   } else if (now.kind === "strike") {
     Object.assign(now, {of: oneOf(Object.keys(STRUCK)), size: roughly(0.5, 2)});
   } else if (now.kind === "collapse") {
