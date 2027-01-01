@@ -1,7 +1,7 @@
-// Buildings that come down.
+// Buildings, trees and walls that come down.
 //
 // There is no one sound of it: hundreds of pieces break, rub and land, each a short burst of noise, and the heavier the piece, the
-// deeper, longer and louder. What makes it a house or a shed is which pieces there are and when they come.
+// deeper, longer and louder. What makes it a house or a tree is which pieces there are and when they come.
 
 import {backward, forward, roomFor} from "./fft.js";
 import {Chance} from "./chance.js";
@@ -65,7 +65,7 @@ function around(pitch, chance) {
   return sound.map(one => one * even);
 }
 
-/** `of`: one of FALLS. `size`: 2 is a building twice as large. `mix`: how much of each part. */
+/** `of`: one of FALLS. `size`: 2 is one twice as large. `mix`: how much of each part. */
 export function collapse(of, {size = 1, seconds = 0, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
   const chance = new Chance(seed * 37 + 11), kept = new Map(), longer = size ** 0.5;
   const ends = seconds || max(...FALLS[of].map(one => one.until)) * longer + 0.15, count = floor(ends * RATE), all = new Float64Array(count);
