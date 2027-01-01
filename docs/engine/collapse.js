@@ -65,10 +65,10 @@ function around(pitch, chance) {
   return sound.map(one => one * even);
 }
 
-/** `of`: one of FALLS. `size`: 2 is one twice as large. `mix`: how much of each part. */
-export function collapse(of, {size = 1, seconds = 0, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
+/** All pieces of `rows`, not pressed yet. */
+export function scattered(rows, {size = 1, seconds = 0, tone = 0, mix = {}, seed = 1} = {}) {
   const chance = new Chance(seed * 37 + 11), kept = new Map(), longer = size ** 0.5;
-  const ends = seconds || max(...FALLS[of].map(one => one.until)) * longer + 0.15, count = floor(ends * RATE), all = new Float64Array(count);
+  const ends = seconds || max(...rows.map(one => one.until)) * longer + 0.15, count = floor(ends * RATE), all = new Float64Array(count);
   const noise = pitch => {
     const step = Math.round(3 * log2(pitch / 50));
     if (!kept.has(step)) kept.set(step, around(50 * 2 ** (step / 3), chance));
@@ -78,7 +78,7 @@ export function collapse(of, {size = 1, seconds = 0, drive = 0, tone = 0, mix = 
     const from = floor(at * RATE), sound = noise(pitch), long = min(floor(7 * lasts * RATE), count - from, BANK), start = floor(chance.next() * (BANK - long));
     for (let i = 0; i < long; i++) all[from + i] += loud * sound[start + i] * exp(-i / RATE / lasts) * min(i / RATE / front, 1);
   };
-  for (const {part, many, from, until, bunch, light, heavy, few, loud, less, lasts, splits = 1} of FALLS[of]) {
+  for (const {part, many, from, until, bunch, light, heavy, few, loud, less, lasts, splits = 1} of rows) {
     const much = mix[part] ?? 1;
     if (!(much > 0)) continue;
     for (let n = 0; n < many; n++) {
@@ -95,6 +95,12 @@ export function collapse(of, {size = 1, seconds = 0, drive = 0, tone = 0, mix = 
       }
     }
   }
+  return all;
+}
+
+/** `of`: one of FALLS. `size`: 2 is one twice as large. `mix`: how much of each part. */
+export function collapse(of, {drive = 0, ...rest} = {}) {
+  const all = scattered(FALLS[of], rest), count = all.length;
   let most = 0;
   const block = floor(0.1 * RATE);
   for (let from = 0; from + block < count; from += block) {
