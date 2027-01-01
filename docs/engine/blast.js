@@ -7,70 +7,56 @@
 import {scattered} from "./collapse.js";
 import {held, layered} from "./distant.js";
 
-/** What each is made of: layers as in distant.js, and `clods`, rows of pieces as in collapse.js. */
+/** What each is made of: layers as in distant.js, and `clods`, rows of pieces as in collapse.js. Each has a course of its own, so that one knows
+ *  it without having seen it. `drive`: dB, how hard it is pressed: what is small and dry stays as it is. */
 export const CLOSE = {
-  "Bomb": {layers: [
-    {part: "crack", loud: 8, pitch: 700, dull: 0.9, lasts: 0.014, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 4, pitch: 170, dull: 1.8, lasts: 0.09, lean: 0.4, swells: 0.0008, after: 0},
-    {part: "boom", loud: 9, pitch: 42, dull: 2, lasts: 0.34, lean: 0.35, swells: 0.002, after: 0},
-    {part: "boom", loud: 1, pitch: 36, dull: 2, lasts: 0.5, lean: 0.3, swells: 0.08, after: 0.22},
-    {part: "gas", loud: 1, pitch: 260, dull: 1.1, lasts: 0.2, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -13, pitch: 85, dull: 2, lasts: 1.5, lean: 0.5, swells: 0.3, after: 0.1},
-  ], clods: [
-    {part: "clods", many: 130, from: 0.5, until: 4.2, bunch: 1.5, light: 900, heavy: 110, few: 2, loud: -10, less: 15, lasts: 0.03},
+  "Bomb": {drive: 7, layers: [ // a huge, slow blow, a second one from the ground, and a long roll
+    {part: "crack", loud: 9, pitch: 260, dull: 1.1, lasts: 0.035, lean: 0.2, swells: 0.001, after: 0},
+    {part: "boom", loud: 11, pitch: 38, dull: 2.1, lasts: 0.55, lean: 0.35, swells: 0.012, after: 0},
+    {part: "body", loud: 6, pitch: 110, dull: 1.8, lasts: 0.3, lean: 0.4, swells: 0.008, after: 0},
+    {part: "later", loud: 5, pitch: 42, dull: 2, lasts: 0.7, lean: 0.35, swells: 0.12, after: 0.55},
+    {part: "roll", loud: -4, pitch: 75, dull: 1.9, lasts: 2.2, lean: 0.4, swells: 0.6, after: 0.4},
+    {part: "later", loud: -2, pitch: 52, dull: 2.1, lasts: 0.5, lean: 0.4, swells: 0.15, after: 1.3, times: 5, within: 4},
   ]},
-  "Artillery shell": {layers: [
-    {part: "crack", loud: 9, pitch: 900, dull: 0.9, lasts: 0.011, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 4, pitch: 190, dull: 1.8, lasts: 0.07, lean: 0.4, swells: 0.0008, after: 0},
-    {part: "boom", loud: 8, pitch: 52, dull: 2, lasts: 0.22, lean: 0.35, swells: 0.0015, after: 0},
-    {part: "gas", loud: 1, pitch: 300, dull: 1.1, lasts: 0.15, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -12, pitch: 95, dull: 2, lasts: 0.9, lean: 0.5, swells: 0.2, after: 0.08},
+  "Artillery shell": {drive: 6, layers: [ // heavy, and it tears: many cracks at once, and then the earth comes down
+    {part: "crack", loud: 7, pitch: 620, dull: 0.9, lasts: 0.012, lean: 0.15, swells: 0.0001, after: 0},
+    {part: "tear", loud: 6, pitch: 430, dull: 1.1, lasts: 0.016, lean: 0.2, swells: 0.0006, after: 0.014, times: 26, within: 0.34},
+    {part: "boom", loud: 11, pitch: 58, dull: 1.9, lasts: 0.2, lean: 0.35, swells: 0.002, after: 0},
   ], clods: [
-    {part: "clods", many: 80, from: 0.35, until: 2.8, bunch: 1.5, light: 1000, heavy: 130, few: 2, loud: -10, less: 15, lasts: 0.025},
+    {part: "clods", many: 75, from: 0.55, until: 2.9, bunch: 1.25, light: 620, heavy: 105, few: 1.5, loud: 3, less: 15, lasts: 0.028},
   ]},
-  "Guided missile": {layers: [ // a hollow charge: harder, and little earth
-    {part: "crack", loud: 11, pitch: 1100, dull: 0.8, lasts: 0.012, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 6, pitch: 200, dull: 1.7, lasts: 0.08, lean: 0.4, swells: 0.0006, after: 0},
-    {part: "boom", loud: 8, pitch: 48, dull: 2, lasts: 0.25, lean: 0.35, swells: 0.0015, after: 0},
-    {part: "boom", loud: -1, pitch: 60, dull: 1.8, lasts: 0.28, lean: 0.3, swells: 0.05, after: 0.16},
-    {part: "gas", loud: 2, pitch: 320, dull: 1.1, lasts: 0.17, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -12, pitch: 100, dull: 2, lasts: 0.9, lean: 0.5, swells: 0.2, after: 0.08},
-  ], clods: [
-    {part: "clods", many: 35, from: 0.35, until: 2.4, bunch: 1.5, light: 1000, heavy: 160, few: 2, loud: -12, less: 14, lasts: 0.025},
+  "Guided missile": {drive: 3, layers: [ // a hard slap, a moment of nothing, and then the air it pushes ahead of it
+    {part: "crack", loud: 14, pitch: 700, dull: 0.9, lasts: 0.011, lean: 0.1, swells: 0.0001, after: 0},
+    {part: "body", loud: 11, pitch: 190, dull: 1.6, lasts: 0.028, lean: 0.3, swells: 0.0005, after: 0},
+    {part: "push", loud: 10, pitch: 80, dull: 1.6, lasts: 0.27, lean: 0.1, swells: 0.2, after: 0.09},
+    {part: "push", loud: 1, pitch: 420, dull: 1.4, lasts: 0.24, lean: 0.1, swells: 0.2, after: 0.09},
   ]},
-  "Rocket": {layers: [
-    {part: "crack", loud: 11, pitch: 1200, dull: 0.8, lasts: 0.01, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 5, pitch: 220, dull: 1.7, lasts: 0.06, lean: 0.4, swells: 0.0006, after: 0},
-    {part: "boom", loud: 7, pitch: 60, dull: 2, lasts: 0.17, lean: 0.35, swells: 0.0012, after: 0},
-    {part: "gas", loud: 1, pitch: 340, dull: 1.1, lasts: 0.13, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -12, pitch: 110, dull: 2, lasts: 0.7, lean: 0.5, swells: 0.15, after: 0.06},
-  ], clods: [
-    {part: "clods", many: 40, from: 0.3, until: 2, bunch: 1.5, light: 1100, heavy: 170, few: 2, loud: -12, less: 14, lasts: 0.02},
+  "Rocket": {drive: 3, layers: [ // two blows: its jet, high and sharp, and then the charge
+    {part: "crack", loud: 11, pitch: 1300, dull: 1, lasts: 0.007, lean: 0.1, swells: 0.0001, after: 0},
+    {part: "body", loud: -3, pitch: 260, dull: 1.5, lasts: 0.05, lean: 0.3, swells: 0.001, after: 0},
+    {part: "second", loud: 12, pitch: 560, dull: 0.9, lasts: 0.012, lean: 0.15, swells: 0.0001, after: 0.1},
+    {part: "second", loud: 9, pitch: 125, dull: 1.8, lasts: 0.075, lean: 0.35, swells: 0.0008, after: 0.1},
+    {part: "roll", loud: -12, pitch: 190, dull: 1.7, lasts: 0.28, lean: 0.4, swells: 0.05, after: 0.14},
   ]},
-  "Hand grenade": {layers: [
-    {part: "crack", loud: 11, pitch: 1400, dull: 0.8, lasts: 0.008, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 4, pitch: 260, dull: 1.7, lasts: 0.04, lean: 0.4, swells: 0.0005, after: 0},
-    {part: "boom", loud: 5, pitch: 80, dull: 2, lasts: 0.1, lean: 0.35, swells: 0.001, after: 0},
-    {part: "gas", loud: -1, pitch: 420, dull: 1.1, lasts: 0.09, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -13, pitch: 130, dull: 2, lasts: 0.45, lean: 0.5, swells: 0.1, after: 0.04},
-  ], clods: [
-    {part: "clods", many: 28, from: 0.25, until: 1.5, bunch: 1.5, light: 1200, heavy: 220, few: 2, loud: -14, less: 13, lasts: 0.018},
+  "Hand grenade": {drive: 0, layers: [ // short, dry and hard: 15 dB down after a fiftieth of a second, 30 after a tenth, as real ones are
+    {part: "crack", loud: 13, pitch: 480, dull: 1.05, lasts: 0.0075, lean: 0.1, swells: 0.0001, after: 0},
+    {part: "body", loud: 11, pitch: 250, dull: 1.6, lasts: 0.016, lean: 0.2, swells: 0.0003, after: 0},
+    {part: "boom", loud: 4, pitch: 105, dull: 1.8, lasts: 0.03, lean: 0.2, swells: 0.0008, after: 0},
+    {part: "roll", loud: -16, pitch: 300, dull: 1.5, lasts: 0.11, lean: 0.3, swells: 0.01, after: 0.015},
   ]},
-  "Small grenade": {layers: [
-    {part: "crack", loud: 11, pitch: 1500, dull: 0.9, lasts: 0.007, lean: 0.15, swells: 0.0001, after: 0},
-    {part: "body", loud: 5, pitch: 240, dull: 1.8, lasts: 0.045, lean: 0.4, swells: 0.0005, after: 0},
-    {part: "boom", loud: 6, pitch: 70, dull: 2, lasts: 0.12, lean: 0.35, swells: 0.001, after: 0},
-    {part: "gas", loud: -1, pitch: 380, dull: 1.1, lasts: 0.1, lean: 0.25, swells: 0.03, after: 0},
-    {part: "roll", loud: -13, pitch: 120, dull: 2, lasts: 0.5, lean: 0.5, swells: 0.1, after: 0.04},
+  "Small grenade": {drive: 0, layers: [ // a light pop, round and without a crack, and a handful of earth
+    {part: "boom", loud: 8, pitch: 150, dull: 2.6, lasts: 0.05, lean: 0.1, swells: 0.03, after: 0},
+    {part: "crack", loud: -9, pitch: 600, dull: 1.6, lasts: 0.012, lean: 0.1, swells: 0.001, after: 0},
+    {part: "roll", loud: -12, pitch: 150, dull: 2.2, lasts: 0.16, lean: 0.3, swells: 0.03, after: 0.03},
   ], clods: [
-    {part: "clods", many: 34, from: 0.25, until: 1.7, bunch: 1.5, light: 1100, heavy: 200, few: 2, loud: -14, less: 13, lasts: 0.02},
+    {part: "clods", many: 11, from: 0.28, until: 0.95, bunch: 1.2, light: 700, heavy: 260, few: 1.5, loud: -3, less: 9, lasts: 0.016},
   ]},
 };
 
 /** `of`: one of CLOSE. `size`: 2 is as if everything about it were twice as large. `mix`: how much of each part. */
 export function blast(of, {drive = 0, ...rest} = {}) {
-  const {layers, clods} = CLOSE[of], all = layered(layers, {...rest, even: 0.5}), falls = scattered(clods, {...rest, seconds: all.length / 44100});
+  const {layers, clods, drive: pressed} = CLOSE[of], all = layered(layers, {...rest, even: 0.6});
   // A lone piece is 0 dB where a layer is: both are noise as loud as any other.
-  for (let i = 0; i < all.length; i++) all[i] += falls[i] ?? 0;
-  return held(all, drive);
+  if (clods) scattered(clods, {...rest, seconds: all.length / 44100}).forEach((one, i) => all[i] += one);
+  return held(all, drive + pressed);
 }
