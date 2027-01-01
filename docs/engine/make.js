@@ -6,6 +6,7 @@ import {blast} from "./blast.js";
 import {collapse} from "./collapse.js";
 import {hinged} from "./doors.js";
 import {distant} from "./distant.js";
+import {slowly} from "./slow.js";
 import {carried, incoming, launch} from "./rockets.js";
 import {LAND} from "./settings.js";
 
@@ -41,6 +42,7 @@ export function workOut(want, piece) {
   if (want.kind === "rocket") return launch(want.of, {...want, mix: want, seed})[piece];
   if (want.kind === "carried") return carried(want.of, {...want, seed});
   if (want.kind === "incoming") return incoming(want.of, {...want, seed});
+  if (want.kind === "slow") return slowly(want.of, {...want, seed});
   if (want.kind === "hinged") return hinged(want.of, {...want, mix: want, seed});
   if (want.kind === "collapse") return collapse(want.of, {...want, mix: want, seed});
   return passing(want.bore, want.slender * want.bore, want.velocity, want.miss, {seconds: want.miss < 6 ? 0.7 : 0.9, seed, mix: mixOf(want)});

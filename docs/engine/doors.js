@@ -1,4 +1,4 @@
-// Doors, gates and switches.
+// Doors, gates, switches and the key of a radio.
 //
 // A door is a board that is struck: it swings in hundreds of ways at once, none of them a note of its own, and wood stops them within a
 // few hundredths of a second. Iron of a latch swings faster and is held tight, so all that is left of it is a click. What turns or slides
@@ -17,6 +17,7 @@ const STRUCK = {
   "latch": {from: 480, until: 5200, ways: 90, lasts: 0.011, lean: 0.45, falls: 1.2, blow: 0.0003},
   "bolt": {from: 260, until: 3600, ways: 110, lasts: 0.026, lean: 0.6, falls: 1.8, blow: 0.0006},
   "button": {from: 700, until: 7500, ways: 70, lasts: 0.0045, lean: 0.35, falls: 0.4, blow: 0.00012},
+  "loudspeaker": {from: 260, until: 2300, ways: 80, lasts: 0.011, lean: 0.5, falls: 2.5, blow: 0.0005}, // a small one
 };
 
 /** What happens one after the other. `at`: s. Either one blow on something (`what`, `loud` in dB), or a row of slips `until` a time, `each`
@@ -44,6 +45,8 @@ export const HINGED = {
   ],
   "Switch, on": [{part: "latch", what: "button", at: 0.01, loud: -9}, {part: "latch", what: "button", at: 0.021, loud: 0, deep: 0.85}],
   "Switch, off": [{part: "latch", what: "button", at: 0.01, loud: -2, deep: 0.72}, {part: "latch", what: "button", at: 0.0165, loud: -8, deep: 0.9}],
+  "Radio key, pressed": [{part: "latch", what: "button", at: 0.008, loud: -14, deep: 0.6}, {part: "blow", what: "loudspeaker", at: 0.018, loud: -3}, {part: "blow", what: "loudspeaker", at: 0.048, loud: -11, deep: 0.85}],
+  "Radio key, let go": [{part: "blow", what: "loudspeaker", at: 0.008, loud: -5, deep: 0.9}, {part: "latch", what: "button", at: 0.03, loud: -15, deep: 0.55}, {part: "blow", what: "loudspeaker", at: 0.062, loud: -4, deep: 0.75}],
 };
 
 /** One blow on `what`, as it rings out: a sum of all the ways it swings. */
@@ -66,7 +69,7 @@ function struck({from, until, ways, lasts, lean, falls, blow}, lower, chance) {
 /** `of`: one of HINGED. `size`: 2 is one twice as heavy, deeper and slower. `mix`: how much of the latch, the hinge and the blows. */
 export function hinged(of, {size = 1, drive = 0, tone = 0, mix = {}, seed = 1} = {}) {
   const chance = new Chance(seed * 53 + 17), rows = HINGED[of], slower = size ** 0.3, lower = 2 ** (tone / 12) / size ** 0.4;
-  const last = max(...rows.map(one => one.until ?? one.at)) * slower + (of.startsWith("Switch") ? 0.09 : 0.45);
+  const last = max(...rows.map(one => one.until ?? one.at)) * slower + (/^(Switch|Radio)/.test(of) ? 0.09 : 0.45);
   const count = floor(last * RATE), all = new Float64Array(count);
   const add = (sound, at, loud) => {
     const from = floor(at * RATE);

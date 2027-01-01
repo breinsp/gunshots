@@ -54,7 +54,7 @@ const AFTER = 0.3; // s it goes on, in case the explosion that cuts it off comes
 
 
 /** Noise whose loudness at each pitch is what `curve` says. */
-function band(noise, curve, size = roomFor(noise.length)) {
+export function band(noise, curve, size = roomFor(noise.length)) {
   const all = forward(noise, size);
   for (let k = 0; k <= size / 2; k++) {
     const gain = curve(k * RATE / size);
@@ -63,9 +63,9 @@ function band(noise, curve, size = roomFor(noise.length)) {
   }
   return backward(all, noise.length);
 }
-const low = (hertz, steep = 2) => f => 1 / sqrt(1 + (f / hertz) ** (2 * steep));
+export const low = (hertz, steep = 2) => f => 1 / sqrt(1 + (f / hertz) ** (2 * steep));
 const high = (hertz, steep = 2) => f => (f / hertz) ** steep / sqrt(1 + (f / hertz) ** (2 * steep));
-const hump = (hertz, wide) => f => exp(-0.7 * (log2(max(f, 1) / hertz) / wide) ** 2); // half as loud `wide` octaves away
+export const hump = (hertz, wide) => f => exp(-0.7 * (log2(max(f, 1) / hertz) / wide) ** 2); // half as loud `wide` octaves away
 
 function even(sound) {
   let sum = 1e-18;
