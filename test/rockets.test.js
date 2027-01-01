@@ -7,8 +7,8 @@ const within = (sound, from, until) => 10 * Math.log10(sound.slice(from * RATE, 
 
 /** 3 for even noise. Far more where single waves stand out, which is a crackle. */
 function spikes(sound) {
-  const rises = sound.map((one, i) => one - (sound[i - 1] ?? 0)), square = rises.reduce((sum, one) => sum + one ** 2, 0) / rises.length;
-  return rises.reduce((sum, one) => sum + one ** 4, 0) / rises.length / square ** 2;
+  const square = sound.reduce((sum, one) => sum + one ** 2, 0) / sound.length;
+  return sound.reduce((sum, one) => sum + one ** 4, 0) / sound.length / square ** 2;
 }
 
 test("a motor is there at once, roars evenly and is far away after two seconds", () => {
@@ -17,7 +17,7 @@ test("a motor is there at once, roars evenly and is far away after two seconds",
       const lit = ROCKETS[of].lights;
       assert.ok(side.every(Number.isFinite), of);
       assert.ok(within(side, lit + 0.1, lit + 0.3) > within(side, 1.8, 2.1) + 5, `${of} leaves`);
-      assert.ok(spikes(side.slice((lit + 0.2) * RATE, (lit + 0.4) * RATE)) < 7, `${of} crackles`);
+      assert.ok(spikes(side.slice((lit + 0.2) * RATE, (lit + 0.4) * RATE)) < 4.5, `${of} crackles`);
     }
   }
 });
