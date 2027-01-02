@@ -37,6 +37,22 @@ export const CLOSE = {
     {part: "boom", loud: 14, pitch: 42, dull: 2, lasts: 0.42, lean: 0.35, swells: 0.006, after: 0},
     {part: "roll", loud: 3, pitch: 62, dull: 1.8, lasts: 1.1, lean: 0.35, swells: 0.3, after: 0.25},
   ]},
+  "Ammunition": {drive: 9, blows: 0.06, dark: 600, layers: [ // all that a tank carries goes up: one blow into the next, and the land rolls for seconds
+    {part: "crack", loud: 13, pitch: 340, dull: 1.1, lasts: 0.04, lean: 0.2, swells: 0.0005, after: 0},
+    {part: "body", loud: 15, pitch: 165, dull: 1.6, lasts: 0.38, lean: 0.35, swells: 0.004, after: 0},
+    {part: "boom", loud: 15, pitch: 36, dull: 2, lasts: 0.6, lean: 0.35, swells: 0.005, after: 0},
+    {part: "later", loud: 12.5, pitch: 44, dull: 1.8, lasts: 0.5, lean: 0.35, swells: 0.02, after: 0.32},
+    {part: "later", loud: 12, pitch: 90, dull: 1.7, lasts: 0.45, lean: 0.35, swells: 0.03, after: 0.85},
+    {part: "later", loud: 4, pitch: 62, dull: 1.8, lasts: 0.35, lean: 0.35, swells: 0.05, after: 1.3, times: 5, within: 2.2},
+    {part: "roll", loud: 5, pitch: 58, dull: 1.8, lasts: 2.2, lean: 0.35, swells: 0.5, after: 0.4},
+  ]},
+  "Fuel": {drive: 7, blows: 0.05, dark: 700, layers: [ // a truck: a soft, heavy blow, and the fire rolls up
+    {part: "crack", loud: 5, pitch: 340, dull: 1.2, lasts: 0.02, lean: 0.2, swells: 0.0008, after: 0},
+    {part: "body", loud: 9, pitch: 170, dull: 1.6, lasts: 0.24, lean: 0.35, swells: 0.006, after: 0},
+    {part: "boom", loud: 12, pitch: 56, dull: 2, lasts: 0.26, lean: 0.35, swells: 0.005, after: 0},
+    {part: "fire", loud: 7, pitch: 110, dull: 1.8, lasts: 0.45, lean: 0.35, swells: 0.12, after: 0.16},
+    {part: "roll", loud: -1, pitch: 75, dull: 1.9, lasts: 0.8, lean: 0.35, swells: 0.3, after: 0.3},
+  ]},
   "Guided missile": {drive: 6, blows: 0.05, dark: 700, layers: [ // as heavy as a shell, but it roars where that one tears
     {part: "crack", loud: 7, pitch: 560, dull: 1, lasts: 0.014, lean: 0.15, swells: 0.0001, after: 0},
     {part: "body", loud: 4, pitch: 240, dull: 1.5, lasts: 0.17, lean: 0.35, swells: 0.003, after: 0},
