@@ -31,6 +31,27 @@ export const CLOSE = {
     {part: "later", loud: -3, pitch: 50, dull: 2.2, lasts: 0.35, lean: 0.3, swells: 0.12, after: 0.45},
     {part: "roll", loud: -7, pitch: 66, dull: 2.1, lasts: 0.7, lean: 0.35, swells: 0.3, after: 0.3},
   ]},
+  "Tank shell, hard": {drive: 8, blows: 0.07, dark: 1000, layers: [ // a dry blow into the chest, and it is over
+    {part: "crack", loud: 15, pitch: 430, dull: 1.15, lasts: 0.022, lean: 0.15, swells: 0.0001, after: 0},
+    {part: "body", loud: 13, pitch: 190, dull: 1.5, lasts: 0.085, lean: 0.25, swells: 0.0008, after: 0},
+    {part: "roar", loud: 9, pitch: 420, dull: 1.5, lasts: 0.085, lean: 0.15, swells: 0.002, after: 0},
+    {part: "boom", loud: 14, pitch: 72, dull: 1.9, lasts: 0.1, lean: 0.3, swells: 0.0012, after: 0},
+    {part: "roll", loud: -4, pitch: 90, dull: 1.9, lasts: 0.3, lean: 0.4, swells: 0.08, after: 0.1},
+  ]},
+  "Tank shell, deep": {drive: 7, blows: 0.05, dark: 600, layers: [ // wide and slow, and it rolls for seconds
+    {part: "crack", loud: 7, pitch: 300, dull: 1.2, lasts: 0.03, lean: 0.2, swells: 0.0006, after: 0},
+    {part: "body", loud: 9, pitch: 130, dull: 1.6, lasts: 0.27, lean: 0.35, swells: 0.005, after: 0},
+    {part: "boom", loud: 14, pitch: 42, dull: 2, lasts: 0.42, lean: 0.35, swells: 0.006, after: 0},
+    {part: "roll", loud: 3, pitch: 62, dull: 1.8, lasts: 1.1, lean: 0.35, swells: 0.3, after: 0.25},
+  ]},
+  "Tank shell, torn ground": {drive: 8, blows: 0.06, dark: 1300, layers: [ // it roars at full strength for a third of a second, as real ones do, while the ground gives way
+    {part: "crack", loud: 11, pitch: 520, dull: 1.1, lasts: 0.018, lean: 0.15, swells: 0.0001, after: 0},
+    {part: "roar", loud: 15, pitch: 430, dull: 1.5, lasts: 0.16, lean: 0.12, swells: 0.006, after: 0},
+    {part: "body", loud: 9, pitch: 130, dull: 1.7, lasts: 0.2, lean: 0.3, swells: 0.003, after: 0},
+    {part: "boom", loud: 13, pitch: 52, dull: 2, lasts: 0.22, lean: 0.3, swells: 0.002, after: 0},
+    {part: "later", loud: 9, pitch: 56, dull: 1.9, lasts: 0.2, lean: 0.3, swells: 0.03, after: 0.27},
+    {part: "roll", loud: 2, pitch: 95, dull: 1.8, lasts: 0.5, lean: 0.35, swells: 0.15, after: 0.2},
+  ]},
   "Guided missile": {drive: 6, blows: 0.05, dark: 700, layers: [ // as heavy as a shell, but it roars where that one tears
     {part: "crack", loud: 7, pitch: 560, dull: 1, lasts: 0.014, lean: 0.15, swells: 0.0001, after: 0},
     {part: "body", loud: 4, pitch: 240, dull: 1.5, lasts: 0.17, lean: 0.35, swells: 0.003, after: 0},
