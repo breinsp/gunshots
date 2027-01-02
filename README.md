@@ -45,7 +45,7 @@ to use for anything.
   missile high up. Each has a character of its own.
 - **Shells that strike** steel or earth with no charge in them, near and far away.
 - **Rockets and missiles** as they are fired, near, far away and by oneself, their motors, and the whistle of what comes down.
-- **What falls**: a brick house, a wooden shed, a tree, a fence or a concrete wall, piece by piece.
+- **What falls**: a brick house, a wooden shed, a tree, a fence or a concrete wall, piece by piece. And a lamp bulb that breaks.
 - **Passing bullets**, with their crack above the speed of sound and only a rush below it.
 - **Surroundings**: a camp, a town, a forest, a valley, a room, or anything between.
 - **Takes**: the same gun again, a little different each time, as real ones are.
