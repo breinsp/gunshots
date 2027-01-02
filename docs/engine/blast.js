@@ -31,6 +31,12 @@ export const CLOSE = {
     {part: "later", loud: -3, pitch: 50, dull: 2.2, lasts: 0.35, lean: 0.3, swells: 0.12, after: 0.45},
     {part: "roll", loud: -7, pitch: 66, dull: 2.1, lasts: 0.7, lean: 0.35, swells: 0.3, after: 0.3},
   ]},
+  "Tank shell": {drive: 7, blows: 0.05, dark: 600, layers: [ // wide and slow, and it rolls for seconds
+    {part: "crack", loud: 7, pitch: 300, dull: 1.2, lasts: 0.03, lean: 0.2, swells: 0.0006, after: 0},
+    {part: "body", loud: 9, pitch: 130, dull: 1.6, lasts: 0.27, lean: 0.35, swells: 0.005, after: 0},
+    {part: "boom", loud: 14, pitch: 42, dull: 2, lasts: 0.42, lean: 0.35, swells: 0.006, after: 0},
+    {part: "roll", loud: 3, pitch: 62, dull: 1.8, lasts: 1.1, lean: 0.35, swells: 0.3, after: 0.25},
+  ]},
   "Guided missile": {drive: 6, blows: 0.05, dark: 700, layers: [ // as heavy as a shell, but it roars where that one tears
     {part: "crack", loud: 7, pitch: 560, dull: 1, lasts: 0.014, lean: 0.15, swells: 0.0001, after: 0},
     {part: "body", loud: 4, pitch: 240, dull: 1.5, lasts: 0.17, lean: 0.35, swells: 0.003, after: 0},
@@ -57,9 +63,18 @@ export const CLOSE = {
   ]},
 };
 
-/** `of`: one of CLOSE. `size`: 2 is as if everything about it were twice as large. `mix`: how much of each part. */
-export function blast(of, {drive = 0, ...rest} = {}) {
-  const {layers, blows, dark = RUMBLE, drive: pressed} = CLOSE[of], all = held(layered(layers, {...rest, even: 0.6}), drive + pressed), {length} = all;
+/** The same charge, heard from `distance` m off. It stays what it is, or one would hear where the one sound takes over from the other: only
+ *  its front is smeared by the way, what is bright gets weaker, and the land has more to say. */
+function away(layers, distance) {
+  const far = Math.min(distance / 400, 2.5);
+  return layers.map(one => one.part === "crack" ? {...one, loud: one.loud - 5 * far, swells: one.swells + 0.002 * far, pitch: one.pitch / (1 + 0.5 * far)}
+    : one.part === "tear" ? {...one, swells: one.swells + 0.003 * far, lasts: one.lasts * (1 + 0.5 * far)}
+    : one.part === "roll" || one.part === "later" ? {...one, loud: one.loud + 1.5 * far, lasts: one.lasts * (1 + 0.15 * far)} : {...one, loud: one.loud - 1.2 * far, swells: one.swells + 0.003 * far});
+}
+
+/** `of`: one of CLOSE. `size`: 2 is as if everything about it were twice as large. `mix`: how much of each part. `distance`: m. */
+export function blast(of, {drive = 0, distance = 0, ...rest} = {}) {
+  const {layers: near, blows, dark: ends = RUMBLE, drive: pressed} = CLOSE[of], layers = distance ? away(near, distance) : near, dark = ends / (1 + distance / 1600), all = held(layered(layers, {...rest, even: 0.6}), drive + pressed), {length} = all;
   if (!blows) return all;
   const size = roomFor(length + 2000), low = forward(all, size), until = blows * (rest.size ?? 1) ** 0.3, over = 0.03;
   for (let k = 0; k <= size / 2; k++) {

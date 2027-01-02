@@ -22,3 +22,11 @@ test("after the blow nothing bright is left, only a low rumble", () => {
     assert.ok(within(rises, after, after + 0.3) < within(sound, 0, after) - 28, of);
   }
 });
+
+test("Farther off a shell stays the same one, with less of a crack", () => {
+  const near = blast("Tank shell", {seed: 1, seconds: 4}), far = blast("Tank shell", {seed: 1, seconds: 4, distance: 300});
+  const loud = sound => Math.sqrt(sound.subarray(0, 44100).reduce((sum, one) => sum + one * one, 0) / 44100);
+  const edge = sound => Math.sqrt(sound.subarray(1, 1323).reduce((sum, one, i) => sum + (one - sound[i]) ** 2, 0) / 1323);
+  assert.ok(Math.abs(20 * Math.log10(loud(near) / loud(far))) < 2);
+  assert.ok(edge(far) < 0.8 * edge(near));
+});
