@@ -1,4 +1,4 @@
-// Blows without a charge in them: bullets that hit, vehicles that run into something, and what is thrown out of a tube.
+// Blows without a charge in them: bullets that hit, vehicles that run into something, and shells that only open.
 //
 // Each is a few layers of noise that begin almost at once, the higher the shorter, and then it is over: nothing rings on, and nothing falls
 // down afterwards. What is hit tells in the pitch: earth is soft and deep, a wall is hard and broad, and a thick plate gives one heavy, dead
@@ -48,11 +48,6 @@ export const BLOWS = {
     {loud: 5, pitch: 600, wide: 1.1, lasts: 0.025, front: 0.0008, after: 0},
     {loud: 9, pitch: 210, wide: 1, lasts: 0.09, front: 0.002, after: 0},
     {loud: 11, pitch: 80, wide: 0.9, lasts: 0.17, front: 0.004, after: 0},
-  ]},
-  "Flare": {drive: 5, dark: 2200, seconds: 0.5, layers: [ // a small charge behind it, in a tube open to the air
-    {loud: 5, pitch: 850, wide: 1.1, lasts: 0.014, front: 0.0005, after: 0},
-    {loud: 9, pitch: 260, wide: 0.95, lasts: 0.055, front: 0.0015, after: 0},
-    {loud: 5, pitch: 115, wide: 0.8, lasts: 0.08, front: 0.003, after: 0},
   ]},
 };
 
