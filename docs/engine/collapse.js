@@ -1,4 +1,4 @@
-// Buildings, trees and walls that come down.
+// Buildings, trees and walls that come down, and a lamp bulb that breaks.
 //
 // There is no one sound of it: hundreds of pieces break, rub and land, each a short burst of noise, and the heavier the piece, the
 // deeper, longer and louder. What makes it a house or a tree is which pieces there are and when they come.
@@ -47,6 +47,12 @@ export const FALLS = {
     {part: "lands", many: 3, from: 0.42, until: 0.54, bunch: 1.2, light: 90, heavy: 58, few: 1, loud: 15, less: 4, lasts: 0.03},
     {part: "pieces", many: 60, from: 0.42, until: 1.15, bunch: 1.9, light: 2100, heavy: 240, few: 1.6, loud: 5, less: 15, lasts: 0.022},
     {part: "crumbs", many: 45, from: 0.7, until: 1.72, bunch: 1.5, light: 3600, heavy: 700, few: 2, loud: -3, less: 14, lasts: 0.013},
+  ],
+  "Lamp bulb": [ // a pop, the hood it knocks against, and thin glass on the ground: too short to ring
+    {part: "cracks", many: 4, from: 0, until: 0.012, bunch: 1, light: 2400, heavy: 420, few: 0.8, loud: 14, less: 7, lasts: 0.014, splits: 2},
+    {part: "slides", many: 34, from: 0.002, until: 0.075, bunch: 1.5, light: 3000, heavy: 1000, few: 1.3, loud: 3, less: 9, lasts: 0.013},
+    {part: "pieces", many: 12, from: 0.34, until: 0.56, bunch: 1.2, light: 2600, heavy: 900, few: 1.3, loud: -6, less: 8, lasts: 0.011},
+    {part: "crumbs", many: 10, from: 0.4, until: 0.72, bunch: 1.2, light: 3000, heavy: 1400, few: 1.5, loud: -13, less: 8, lasts: 0.01},
   ],
 };
 
