@@ -57,9 +57,18 @@ export const CLOSE = {
   ]},
 };
 
-/** `of`: one of CLOSE. `size`: 2 is as if everything about it were twice as large. `mix`: how much of each part. */
-export function blast(of, {drive = 0, ...rest} = {}) {
-  const {layers, blows, dark = RUMBLE, drive: pressed} = CLOSE[of], all = held(layered(layers, {...rest, even: 0.6}), drive + pressed), {length} = all;
+/** The same charge, heard from `distance` m off. It stays what it is, or one would hear where the one sound takes over from the other: only
+ *  its front is smeared by the way, what is bright gets weaker, and the land has more to say. */
+function away(layers, distance) {
+  const far = Math.min(distance / 400, 2.5);
+  return layers.map(one => one.part === "crack" ? {...one, loud: one.loud - 5 * far, swells: one.swells + 0.002 * far, pitch: one.pitch / (1 + 0.5 * far)}
+    : one.part === "tear" ? {...one, swells: one.swells + 0.003 * far, lasts: one.lasts * (1 + 0.5 * far)}
+    : one.part === "roll" || one.part === "later" ? {...one, loud: one.loud + 1.5 * far, lasts: one.lasts * (1 + 0.15 * far)} : {...one, loud: one.loud - 1.2 * far, swells: one.swells + 0.003 * far});
+}
+
+/** `of`: one of CLOSE. `size`: 2 is as if everything about it were twice as large. `mix`: how much of each part. `distance`: m. */
+export function blast(of, {drive = 0, distance = 0, ...rest} = {}) {
+  const {layers: near, blows, dark: ends = RUMBLE, drive: pressed} = CLOSE[of], layers = distance ? away(near, distance) : near, dark = ends / (1 + distance / 1600), all = held(layered(layers, {...rest, even: 0.6}), drive + pressed), {length} = all;
   if (!blows) return all;
   const size = roomFor(length + 2000), low = forward(all, size), until = blows * (rest.size ?? 1) ** 0.3, over = 0.03;
   for (let k = 0; k <= size / 2; k++) {
