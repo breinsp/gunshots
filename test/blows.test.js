@@ -10,7 +10,7 @@ test("a blow is there at once, and then it is over", () => {
   for (const of of Object.keys(BLOWS)) {
     const sound = blow(of), {seconds} = BLOWS[of];
     assert.ok(sound.every(Number.isFinite), of);
-    assert.ok(within(sound, 0, 0.2) > within(sound, seconds - 0.1, seconds) + 20, `${of} rings on`);
+    assert.ok(within(sound, 0, 0.05) > within(sound, seconds - 0.1, seconds) + 20, `${of} rings on`);
     assert.notDeepEqual(sound.slice(0, 2000), blow(of, {seed: 2}).slice(0, 2000), `${of}: each is another one`);
   }
 });

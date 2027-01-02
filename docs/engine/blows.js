@@ -1,4 +1,4 @@
-// Blows without a charge in them: bullets that hit, vehicles that run into something, and shells that only open.
+// Blows without a charge in them: bullets that hit, vehicles that run into something, shells that only open, and flares.
 //
 // Each is a few layers of noise that begin almost at once, the higher the shorter, and then it is over: nothing rings on, and nothing falls
 // down afterwards. What is hit tells in the pitch: earth is soft and deep, a wall is hard and broad, and a thick plate gives one heavy, dead
@@ -49,24 +49,11 @@ export const BLOWS = {
     {loud: 9, pitch: 210, wide: 1, lasts: 0.09, front: 0.002, after: 0},
     {loud: 11, pitch: 80, wide: 0.9, lasts: 0.17, front: 0.004, after: 0},
   ]},
-  // What an aircraft throws out. Aboard, a real one is a knock through the whole airframe (60 to 250 Hz) and a snap that is over at once, and behind
-  // it, for a third of a second, it lights. These three lean towards one of them each.
-  "Flare, knock": {drive: 7, dark: 1500, seconds: 0.7, layers: [
+  // What an aircraft throws out: aboard it is a knock through the whole airframe, most of it between 60 and 250 Hz, and hardly a crack.
+  "Flare": {drive: 7, dark: 1500, seconds: 0.7, layers: [
     {loud: 4, pitch: 520, wide: 1, lasts: 0.016, front: 0.0006, after: 0},
     {loud: 10, pitch: 190, wide: 0.8, lasts: 0.06, front: 0.0015, after: 0},
     {loud: 13, pitch: 78, wide: 0.8, lasts: 0.12, front: 0.003, after: 0},
-  ]},
-  "Flare, snap and rush": {drive: 6, dark: 4200, seconds: 0.9, layers: [
-    {loud: 11, pitch: 1900, wide: 1.4, lasts: 0.007, front: 0.0002, after: 0},
-    {loud: 8, pitch: 420, wide: 1.1, lasts: 0.03, front: 0.0008, after: 0},
-    {loud: 8, pitch: 110, wide: 0.9, lasts: 0.07, front: 0.002, after: 0},
-    {loud: 3, pitch: 780, wide: 1.2, lasts: 0.28, front: 0.03, after: 0.025},
-  ]},
-  "Flare, rush": {drive: 5, dark: 2400, seconds: 1.5, layers: [
-    {loud: 3, pitch: 240, wide: 1, lasts: 0.04, front: 0.003, after: 0},
-    {loud: 7, pitch: 380, wide: 1.1, lasts: 0.55, front: 0.07, after: 0.02},
-    {loud: 6, pitch: 150, wide: 1, lasts: 0.5, front: 0.05, after: 0.01},
-    {loud: 0, pitch: 950, wide: 1, lasts: 0.35, front: 0.05, after: 0.03},
   ]},
 };
 
